@@ -316,7 +316,6 @@ details.more[open]>summary{margin-bottom:2px}
 .rsctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
 .rsctl input{background:rgba(255,255,255,.1);color:#f4f8f2;border-color:rgba(255,255,255,.3)}
 .rsboard .btn.primary{background:#ffd23f;border-color:#ffd23f;color:#1b1a08}
-.rsres{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsres>div{background:var(--bg);border-radius:8px;padding:8px 10px}.rsres .mono{font-size:1.15rem;font-weight:600;white-space:nowrap}
 #rs-tbl td{vertical-align:middle}#rs-tbl .t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
 #rs-tbl tr.on td{background:var(--gold-soft)}#rs-tbl tr.soon td{background:var(--bad-soft)}
 .rserr{color:var(--bad);min-height:1em}
@@ -683,22 +682,6 @@ details.more[open]>summary{margin-bottom:2px}
       <p class="hint rserr" id="rs-berr"></p>
       <button class="btn" id="rs-bulkb">Thêm tất cả</button>
       <p class="hint">Nhãn lấy từ <a href="https://www.fo4players.com/gio-reset-cau-thu-fo4" target="_blank" rel="noopener">fo4players.com</a>. “Chẵn 00-25” = giờ chẵn, phút 00–25. Tool chỉ báo giờ, anh tự đặt lệnh trong game.</p>
-    </div>
-    <div class="panel stack">
-      <h2 style="margin:0">Tính biên độ đặt giá</h2>
-      <div class="row2">
-        <div class="field"><label for="rs-base">Giá cơ bản (BP)</label><input id="rs-base" inputmode="numeric"></div>
-        <div class="field"><label for="rs-fee">Phí bán (%)</label><input id="rs-fee" type="number" step="0.1"></div>
-        <div class="field"><label for="rs-min">Biên dưới (%)</label><input id="rs-min" type="number" step="0.1"></div>
-        <div class="field"><label for="rs-max">Biên trên (%)</label><input id="rs-max" type="number" step="0.1"></div>
-      </div>
-      <div class="rsres">
-        <div><div class="lbl">Min đầu</div><div class="mono" id="rs-rmin">–</div></div>
-        <div><div class="lbl">Max đầu</div><div class="mono" id="rs-rmax">–</div></div>
-        <div><div class="lbl">Bán max, thực nhận</div><div class="mono" id="rs-rnet">–</div></div>
-        <div><div class="lbl">Bán min, thực nhận</div><div class="mono" id="rs-rnetmin">–</div></div>
-      </div>
-      <p class="hint">% biên độ và % phí mặc định là số ví dụ — sửa theo server VN, app sẽ nhớ.</p>
     </div>
   </div>
   <div class="panel stack">
@@ -2243,7 +2226,7 @@ renderWins();renderModeSeg();renderVachSeg();renderVmainSeg();renderRates();rend
   let list=store.get('resetCards',null),isSample=false;
   if(!Array.isArray(list)){list=SAMPLE.map(x=>({...x}));isSample=true}
   const save=()=>{isSample=false;store.set('resetCards',list)};
-  const cfg=Object.assign({lead:2,base:'1.000.000',fee:40,min:10,max:10},store.get('resetCfg',{}));
+  const cfg=Object.assign({lead:2},store.get('resetCfg',{}));
   const saveCfg=()=>store.set('resetCfg',cfg);
 
   const LRE=/(chẵn|chan|lẻ|le)\s*:?\s*(\d{1,2})\s*[-–~]\s*(\d{1,2})/i;
@@ -2311,13 +2294,6 @@ renderWins();renderModeSeg();renderVachSeg();renderVmainSeg();renderRates();rend
     if(!bad.length)g('rs-bulk').value='';
   };
 
-  const num=s=>+String(s).replace(/[^\d]/g,'')||0,fm=n=>Math.round(n).toLocaleString('vi-VN');
-  g('rs-base').value=cfg.base;g('rs-fee').value=cfg.fee;g('rs-min').value=cfg.min;g('rs-max').value=cfg.max;
-  function calc(){const b=num(g('rs-base').value),f=+g('rs-fee').value||0,mn=+g('rs-min').value||0,mx=+g('rs-max').value||0,lo=b*(1-mn/100),hi=b*(1+mx/100);
-    g('rs-rmin').textContent=b?fm(lo):'–';g('rs-rmax').textContent=b?fm(hi):'–';g('rs-rnet').textContent=b?fm(hi*(1-f/100)):'–';g('rs-rnetmin').textContent=b?fm(lo*(1-f/100)):'–'}
-  ['rs-base','rs-fee','rs-min','rs-max'].forEach(id=>g(id).addEventListener('input',()=>{cfg.base=g('rs-base').value;cfg.fee=+g('rs-fee').value||0;cfg.min=+g('rs-min').value||0;cfg.max=+g('rs-max').value||0;saveCfg();calc()}));
-  g('rs-base').addEventListener('blur',()=>{const b=num(g('rs-base').value);if(b){g('rs-base').value=fm(b);cfg.base=g('rs-base').value;saveCfg()}});
-  calc();
   // chạy nền để âm báo vẫn kêu khi đang ở tab khác của app
   window.__fcoResetTick=()=>{lastOrder='';tick()};
   tick();timer=setInterval(tick,1000);
