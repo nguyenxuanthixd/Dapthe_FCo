@@ -305,6 +305,22 @@ details.more[open]>summary{margin-bottom:2px}
 .bead.chinh{border-radius:4px;border-color:var(--gold)}.bead.chinh.ok{background:var(--gold)}
 .bead.cut{margin-left:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.rsboard{background:linear-gradient(180deg,#14523a,#0f3d2a);color:#f4f8f2;border-radius:12px;padding:clamp(16px,3vw,28px);margin-bottom:18px;position:relative;overflow:hidden}
+.rsboard .lbl{color:#cfe0d4}
+.rsclock{position:absolute;top:clamp(16px,3vw,28px);right:clamp(16px,3vw,28px);text-align:right}.rsclock .mono{font-size:1.5rem;font-weight:600}
+.rsbig{font-family:var(--f-display);font-weight:800;font-size:clamp(56px,12vw,128px);line-height:.95;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rsbig.on{color:#ffd23f;animation:rsfl 1s steps(2) infinite}@keyframes rsfl{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.rsbig.on{animation:none}}
+.rswho{font-family:var(--f-display);font-weight:700;font-size:1.7rem;margin-top:4px}
+.rsmeta{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;opacity:.9}
+.rsctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.rsctl input{background:rgba(255,255,255,.1);color:#f4f8f2;border-color:rgba(255,255,255,.3)}
+.rsboard .btn.primary{background:#ffd23f;border-color:#ffd23f;color:#1b1a08}
+.rsres{display:grid;grid-template-columns:1fr 1fr;gap:8px}.rsres>div{background:var(--bg);border-radius:8px;padding:8px 10px}.rsres .mono{font-size:1.15rem;font-weight:600;white-space:nowrap}
+#rs-tbl td{vertical-align:middle}#rs-tbl .t{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+#rs-tbl tr.on td{background:var(--gold-soft)}#rs-tbl tr.soon td{background:var(--bad-soft)}
+.rserr{color:var(--bad);min-height:1em}
+@media (max-width:600px){.rsclock{position:static;text-align:left;margin-bottom:6px}}
 </style>
 
 <div class="wrap">
@@ -359,6 +375,7 @@ details.more[open]>summary{margin-bottom:2px}
   <button class="tab" role="tab" data-tab="rate" aria-selected="false">Bảng tỷ lệ</button>
   <button class="tab" role="tab" data-tab="sim" aria-selected="false">Mô phỏng</button>
   <button class="tab" role="tab" data-tab="stat" aria-selected="false">Phân tích</button>
+  <button class="tab" role="tab" data-tab="reset" aria-selected="false">Giờ reset</button>
   <button class="tab" role="tab" data-tab="admin" aria-selected="false" id="tab-admin-btn" hidden>Admin</button>
 </nav>
 
@@ -639,6 +656,60 @@ details.more[open]>summary{margin-bottom:2px}
 </div>
 </section>
 
+<!-- ============ GIỜ RESET ============ -->
+<section id="tab-reset" hidden>
+<div class="rsboard" aria-live="polite">
+  <div class="rsclock"><div class="lbl">Giờ máy</div><div class="mono" id="rs-now">--:--:--</div></div>
+  <div class="lbl" id="rs-blbl">Sắp reset</div>
+  <div class="rsbig" id="rs-big">--:--</div>
+  <div class="rswho" id="rs-who">Chưa có thẻ</div>
+  <div class="rsmeta" id="rs-meta"></div>
+  <div class="rsctl">
+    <button class="btn primary" id="rs-snd">Bật âm báo</button>
+    <span>Báo trước</span><input id="rs-lead" type="number" min="0" max="30" style="width:72px" aria-label="Số phút báo trước"><span>phút</span>
+  </div>
+</div>
+<div class="grid">
+  <div class="stack">
+    <div class="panel stack">
+      <h2 style="margin:0">Thêm thẻ</h2>
+      <form id="rs-add" class="stack" style="gap:10px">
+        <div class="field"><label for="rs-name">Tên thẻ</label><input id="rs-name" placeholder="ICON TM Pelé +5"></div>
+        <div class="field"><label for="rs-lab">Nhãn giờ reset</label><input id="rs-lab" placeholder="Chẵn 00-25"></div>
+        <p class="hint rserr" id="rs-ferr"></p>
+        <button class="btn primary" type="submit">Thêm</button>
+      </form>
+      <div class="field"><label for="rs-bulk">Dán nhiều dòng (Tên | Nhãn)</label><textarea id="rs-bulk" rows="4" placeholder="ICON Zidane +3 | Chẵn 00-25&#10;26UP Diomande +5 | Lẻ 10-35"></textarea></div>
+      <p class="hint rserr" id="rs-berr"></p>
+      <button class="btn" id="rs-bulkb">Thêm tất cả</button>
+      <p class="hint">Nhãn lấy từ <a href="https://www.fo4players.com/gio-reset-cau-thu-fo4" target="_blank" rel="noopener">fo4players.com</a>. “Chẵn 00-25” = giờ chẵn, phút 00–25. Tool chỉ báo giờ, anh tự đặt lệnh trong game.</p>
+    </div>
+    <div class="panel stack">
+      <h2 style="margin:0">Tính biên độ đặt giá</h2>
+      <div class="row2">
+        <div class="field"><label for="rs-base">Giá cơ bản (BP)</label><input id="rs-base" inputmode="numeric"></div>
+        <div class="field"><label for="rs-fee">Phí bán (%)</label><input id="rs-fee" type="number" step="0.1"></div>
+        <div class="field"><label for="rs-min">Biên dưới (%)</label><input id="rs-min" type="number" step="0.1"></div>
+        <div class="field"><label for="rs-max">Biên trên (%)</label><input id="rs-max" type="number" step="0.1"></div>
+      </div>
+      <div class="rsres">
+        <div><div class="lbl">Min đầu</div><div class="mono" id="rs-rmin">–</div></div>
+        <div><div class="lbl">Max đầu</div><div class="mono" id="rs-rmax">–</div></div>
+        <div><div class="lbl">Bán max, thực nhận</div><div class="mono" id="rs-rnet">–</div></div>
+        <div><div class="lbl">Bán min, thực nhận</div><div class="mono" id="rs-rnetmin">–</div></div>
+      </div>
+      <p class="hint">% biên độ và % phí mặc định là số ví dụ — sửa theo server VN, app sẽ nhớ.</p>
+    </div>
+  </div>
+  <div class="panel stack">
+    <h2 style="margin:0">Danh sách thẻ theo dõi</h2>
+    <div class="tblwrap"><table id="rs-tbl"><thead><tr><th>Thẻ</th><th>Nhãn</th><th>Khung kế tiếp</th><th style="text-align:right">Còn</th><th></th></tr></thead><tbody id="rs-rows"></tbody></table></div>
+    <p class="hint" id="rs-empty" hidden>Chưa có thẻ nào. Thêm ở khung bên trái.</p>
+    <p class="hint" id="rs-sample">Dữ liệu mẫu: các thẻ ICON TM ghi “Chẵn 00-25” trên fo4players — tự mất khi anh thêm thẻ đầu tiên.</p>
+  </div>
+</div>
+</section>
+
 <!-- ============ ADMIN ============ -->
 <section id="tab-admin" hidden>
 <div class="grid">
@@ -843,10 +914,11 @@ function dropText(lv){const r=rates[lv-1];if(!r)return'–';const a=Math.min(r[1
 /* ---------- Tabs ---------- */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['day','up','rate','admin','stat','sim'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
+  ['day','up','rate','admin','stat','sim','reset'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
   if(b.dataset.tab==='sim'&&window.__fcoSimRender)window.__fcoSimRender();
   if(b.dataset.tab==='admin'&&window.__fcoAdminLoad)window.__fcoAdminLoad();
   if(b.dataset.tab==='stat'&&window.__fcoStatRender)window.__fcoStatRender();
+  if(b.dataset.tab==='reset'&&window.__fcoResetTick)window.__fcoResetTick();
   store.set('tab',b.dataset.tab);
 });
 const lastTab=store.get('tab2','day');store.set('tab2','day'); const tb=document.querySelector(`.tab[data-tab="${lastTab}"]`); if(tb)tb.click();
@@ -2161,6 +2233,95 @@ document.querySelectorAll('#d-slotmode button').forEach(b=>b.onclick=()=>{dSlotM
 $('#d-sloth').onchange=e=>{dSlotH=+e.target.value;store.set('daySlotH',dSlotH);renderSlotCtl();renderDay()};
 renderSlotCtl();
 renderWins();renderModeSeg();renderVachSeg();renderVmainSeg();renderRates();renderCfg();renderStage();renderChain();renderDay();
+/* ---------- Giờ reset (canh tay, không tự đặt lệnh) ---------- */
+(function(){
+  const g=id=>document.getElementById(id);
+  const p2=n=>String(n).padStart(2,'0');
+  const hm=d=>p2(d.getHours())+':'+p2(d.getMinutes());
+  const E=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const SAMPLE=[{n:'ICON TM Pelé',l:'Chẵn 00-25'},{n:'ICON Zinedine Zidane',l:'Chẵn 00-25'},{n:'ICON Paolo Maldini',l:'Chẵn 00-25'}];
+  let list=store.get('resetCards',null),isSample=false;
+  if(!Array.isArray(list)){list=SAMPLE.map(x=>({...x}));isSample=true}
+  const save=()=>{isSample=false;store.set('resetCards',list)};
+  const cfg=Object.assign({lead:2,base:'1.000.000',fee:40,min:10,max:10},store.get('resetCfg',{}));
+  const saveCfg=()=>store.set('resetCfg',cfg);
+
+  const LRE=/(chẵn|chan|lẻ|le)\s*:?\s*(\d{1,2})\s*[-–~]\s*(\d{1,2})/i;
+  function parse(s){const m=String(s).normalize('NFC').match(LRE);if(!m)return null;const a=+m[2],b=+m[3];if(a>59||b>59||b<a)return null;return{odd:/^l/i.test(m[1]),a,b}}
+  const labText=p=>(p.odd?'Lẻ ':'Chẵn ')+p2(p.a)+'-'+p2(p.b);
+  function nextWin(now,p){
+    for(let k=-1;k<4;k++){const h=new Date(now);h.setMinutes(0,0,0);h.setHours(now.getHours()+k);
+      if(h.getHours()%2!==(p.odd?1:0))continue;
+      const s=new Date(+h+p.a*60000),e=new Date(+h+(p.b+1)*60000-1000);
+      if(now<=e)return{s,e,on:now>=s};}
+    return null;
+  }
+  const dur=ms=>{const t=Math.max(0,Math.round(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return h?h+':'+p2(m)+':'+p2(s):p2(m)+':'+p2(s)};
+
+  let ctx=null,lastOrder='',alerted={},timer=null;
+  function beep(){if(!ctx)return;[0,.25,.5].forEach(t=>{const o=ctx.createOscillator(),v=ctx.createGain();o.frequency.value=1250;o.connect(v);v.connect(ctx.destination);v.gain.setValueAtTime(.0001,ctx.currentTime+t);v.gain.exponentialRampToValueAtTime(.3,ctx.currentTime+t+.02);v.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+t+.18);o.start(ctx.currentTime+t);o.stop(ctx.currentTime+t+.2)})}
+  g('rs-snd').onclick=()=>{try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();beep();g('rs-snd').textContent='Âm báo: bật'}catch(e){g('rs-snd').textContent='Trình duyệt chặn âm thanh'}};
+  g('rs-lead').value=cfg.lead;
+  g('rs-lead').oninput=()=>{cfg.lead=Math.max(0,+g('rs-lead').value||0);saveCfg()};
+
+  const compute=now=>list.map((c,i)=>{const p=parse(c.l);return{...c,i,p,w:p?nextWin(now,p):null}})
+    .sort((x,y)=>(x.w?(x.w.on?0:+x.w.s):1e15)-(y.w?(y.w.on?0:+y.w.s):1e15));
+  function renderRows(items){
+    g('rs-rows').innerHTML=items.map(c=>`<tr id="rs-r${c.i}"><td><b>${E(c.n)}</b></td><td><span class="pill main">${c.p?E(labText(c.p)):'Nhãn lỗi'}</span></td><td class="t" id="rs-w${c.i}"></td><td class="t" style="text-align:right" id="rs-c${c.i}"></td><td style="text-align:right"><button class="btn small" data-del="${c.i}" aria-label="Xoá ${E(c.n)}">Xoá</button></td></tr>`).join('');
+    g('rs-empty').hidden=list.length>0;g('rs-tbl').hidden=!list.length;g('rs-sample').hidden=!isSample;
+  }
+  g('rs-rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;list.splice(+b.dataset.del,1);save();lastOrder='';tick()});
+
+  function tick(){
+    const now=new Date();g('rs-now').textContent=hm(now)+':'+p2(now.getSeconds());
+    const items=compute(now),order=items.map(c=>c.i).join(',')+'|'+list.length;
+    if(order!==lastOrder){renderRows(items);lastOrder=order}
+    const lead=cfg.lead*60000;
+    for(const c of items){const tr=g('rs-r'+c.i);if(!tr)continue;
+      if(!c.w){g('rs-w'+c.i).textContent='–';g('rs-c'+c.i).textContent='';continue}
+      const left=c.w.s-now;g('rs-w'+c.i).textContent=hm(c.w.s)+'–'+hm(c.w.e);
+      g('rs-c'+c.i).textContent=c.w.on?'Đang reset':dur(left);
+      tr.className=c.w.on?'on':(left<=lead?'soon':'');
+      const k=c.n+'@'+(+c.w.s);if(left<=lead&&!alerted[k]){alerted[k]=1;beep()}
+    }
+    const top=items.find(c=>c.w),big=g('rs-big');
+    if(top){const left=top.w.s-now;
+      g('rs-blbl').textContent=top.w.on?'Đang trong khung reset — đặt lệnh ngay':'Sắp reset';
+      big.textContent=top.w.on?'Còn '+dur(top.w.e-now):dur(left);big.classList.toggle('on',top.w.on);
+      g('rs-who').textContent=top.n;
+      g('rs-meta').innerHTML=`<span>Khung: ${hm(top.w.s)}–${hm(top.w.e)}</span><span>Nhãn: ${E(labText(top.p))}</span><span>${items.filter(c=>c.w&&c.w.on).length} thẻ đang trong khung</span>`;
+    }else{g('rs-blbl').textContent='Sắp reset';big.textContent='--:--';big.classList.remove('on');g('rs-who').textContent='Chưa có thẻ';g('rs-meta').textContent=''}
+  }
+
+  g('rs-add').addEventListener('submit',e=>{e.preventDefault();
+    const n=g('rs-name').value.trim(),p=parse(g('rs-lab').value);
+    if(!n){g('rs-ferr').textContent='Nhập tên thẻ.';return}
+    if(!p){g('rs-ferr').textContent='Nhãn chưa đúng dạng, vd. “Chẵn 00-25” hoặc “Lẻ 10-35”.';return}
+    if(isSample)list=[];list.push({n,l:labText(p)});save();
+    g('rs-ferr').textContent='';g('rs-name').value='';g('rs-lab').value='';lastOrder='';tick();g('rs-name').focus();
+  });
+  g('rs-bulkb').onclick=()=>{
+    const lines=g('rs-bulk').value.split(/\n/).map(s=>s.trim()).filter(Boolean),bad=[],add=[];
+    for(const ln of lines){const p=parse(ln);if(!p){bad.push(ln);continue}
+      let n=ln.split(/\s*[|\t;]\s*/).find(s=>s&&!parse(s));
+      if(!n)n=ln.replace(LRE,'').replace(/[|\t;:\-–]+\s*$/,'').trim();
+      if(!n){bad.push(ln);continue}add.push({n,l:labText(p)})}
+    if(add.length){if(isSample)list=[];list.push(...add);save();lastOrder='';tick()}
+    g('rs-berr').style.color=bad.length?'':'var(--ok)';g('rs-berr').textContent=bad.length?`Bỏ qua ${bad.length} dòng không đọc được: ${bad.slice(0,3).join(' / ')}`:(add.length?`Đã thêm ${add.length} thẻ.`:'');
+    if(!bad.length)g('rs-bulk').value='';
+  };
+
+  const num=s=>+String(s).replace(/[^\d]/g,'')||0,fm=n=>Math.round(n).toLocaleString('vi-VN');
+  g('rs-base').value=cfg.base;g('rs-fee').value=cfg.fee;g('rs-min').value=cfg.min;g('rs-max').value=cfg.max;
+  function calc(){const b=num(g('rs-base').value),f=+g('rs-fee').value||0,mn=+g('rs-min').value||0,mx=+g('rs-max').value||0,lo=b*(1-mn/100),hi=b*(1+mx/100);
+    g('rs-rmin').textContent=b?fm(lo):'–';g('rs-rmax').textContent=b?fm(hi):'–';g('rs-rnet').textContent=b?fm(hi*(1-f/100)):'–';g('rs-rnetmin').textContent=b?fm(lo*(1-f/100)):'–'}
+  ['rs-base','rs-fee','rs-min','rs-max'].forEach(id=>g(id).addEventListener('input',()=>{cfg.base=g('rs-base').value;cfg.fee=+g('rs-fee').value||0;cfg.min=+g('rs-min').value||0;cfg.max=+g('rs-max').value||0;saveCfg();calc()}));
+  g('rs-base').addEventListener('blur',()=>{const b=num(g('rs-base').value);if(b){g('rs-base').value=fm(b);cfg.base=g('rs-base').value;saveCfg()}});
+  calc();
+  // chạy nền để âm báo vẫn kêu khi đang ở tab khác của app
+  window.__fcoResetTick=()=>{lastOrder='';tick()};
+  tick();timer=setInterval(tick,1000);
+})();
 })();
 </script>
 
