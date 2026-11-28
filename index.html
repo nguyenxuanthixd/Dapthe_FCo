@@ -311,7 +311,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 19/11 09:25</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 28/11 23:55</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -1224,6 +1224,10 @@ function renderRead(){
     const tags=s.map((r,i)=>s.m&&s.m[i]?`<span class="kcn ${r==='S'?'ok':'bad'}" style="margin-left:0">Kèo chính${s.v[i]!=null?' '+vtxt(s.v[i])+' vạch':''} ${r==='S'?'lên'+(s.nm?' ('+escH(s.nm)+')':''):'tạch về +'+r}</span>`:'').filter(Boolean).join(' ');
     return `<div class="rrow${last&&!done?' cur':''}">${head}<div class="rcs">${chips}</div>${tags?`<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px">${tags}</div>`:''}</div>`}).join('');
   box.scrollTop=box.scrollHeight}
+// thành tích thật của gợi ý "vô được": mọi lần ép có dấu * (đập khi app đang báo vô) của acc này ở cấp đang chọn
+function sigRecord(){let n=0,w=0,E=0,mn=0,mw=0;const T=(rates&&rates[dLv-1])||DEF_RATES[dLv-1],tr=T?(+T[0])/100:0;
+  parseDay(dText,dLv).sess.forEach(s=>s.forEach((r,i)=>{if(!(s.k&&s.k[i]))return;const up=r==='S'?1:0,v=s.v[i]!=null?Math.min(5,s.v[i]):5;n++;w+=up;E+=tr*v/5;if(s.m&&s.m[i]){mn++;mw+=up}}));
+  if(!n)return'';return `<span class="hint" style="display:block;margin-top:6px">Thành tích gợi ý này ở +${dLv} (acc này): lên <b>${w}/${n}</b> (${pct(w/n)}), bảng dự kiến ${pct(E/n)}${mn?` · kèo chính vô theo gợi ý: ${mw}/${mn}`:''}.</span>`}
 function renderDay(){renderRead();
   const D=buildDay();
   $('#d-keys').innerHTML=D.keys.slice(1).map(k=>`<button class="btn" data-k="${k}">+${k}</button>`).join('')+`<button class="btn ok" data-k="${dLv+1}">Lên +${dLv+1}</button>`+`<button class="btn primary" data-main="1" style="flex:1 1 60%">Kèo chính thành công → nhập cầu thủ</button>`+`<button class="btn bad" data-mainfail="1" style="flex:1 1 30%">Kèo chính tạch</button>`;
@@ -1333,7 +1337,7 @@ function renderDay(){renderRead();
    if(stop){sig.className='signal';sig.style.borderColor='var(--bad)';sig.innerHTML=`<b>Dây quá dài</b>Đã ${D.cL} lần thua, chạm mức dừng ${D.Lmax}.`}
    else if(ATT.length<MIN_ATT){sig.className='signal';sig.innerHTML=`<b>Chưa đủ dữ liệu</b>Acc này mới có ${ATT.length} lần đập ở mức này (cần ít nhất ${MIN_ATT}).`}
    else if(D.cL===0){sig.className='signal';sig.innerHTML=`<b>Mồi tiếp, đừng vô</b>Vừa lên xong${snap.g0.n?`: lượt kế chỉ lên ${snap.g0.w}/${snap.g0.n}`:''}.${note}`}
-   else if(hit){sig.className='signal go';sig.innerHTML=`<b>Dây đẹp – vô được</b>Khớp <strong>${lb(hit.k)}</strong>: trên dây của acc này lên ${hit.w}/${hit.n} (${pct(hit.w/hit.n)}, ×${fmt(hit.raw,2)} mức chung). Kèo chính ${vtxt(dVmain)} vạch ≈ ${pct(D.pm)}.`}
+   else if(hit){sig.className='signal go';sig.innerHTML=`<b>Dây đẹp – vô được</b>Khớp <strong>${lb(hit.k)}</strong>: trên dây của acc này lên ${hit.w}/${hit.n} (${pct(hit.w/hit.n)}, ×${fmt(hit.raw,2)} mức chung). Kèo chính ${vtxt(dVmain)} vạch ≈ ${pct(D.pm)}.${sigRecord()}`}
    else if(weakNow){const g=snap.firsts.find(x=>x.k===curT[0]);sig.className='signal';sig.innerHTML=`<b>Mồi tiếp</b>Khớp ${lb(tailHit.k)} nhưng con đầu dây về <strong>+${tk(curT[0])}</strong>: dây kiểu này khớp đuôi đẹp chỉ lên ${g.w}/${g.n}, app bỏ qua.`}
    else{sig.className='signal';sig.innerHTML=`<b>Mồi tiếp</b>${snap.good.length?'Chưa khớp dây đẹp.':'Acc này chưa có dây đẹp nào đủ chắc, app chưa báo vô.'}`}
    D.baitT={T:D.Lmin,src:'table',best:null,n0:0,w0:0,E0:0,R:snap.R};}
