@@ -376,7 +376,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:30</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:40</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -2489,7 +2489,7 @@ async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').valu
   busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang tính trên toàn bộ dây…','wait');ctl=new AbortController();$('#cb-fab').classList.add('think');
   turns.push({role:'user',content:q});let hist=turns.slice(-10);if(hist[0].role==='assistant')hist=hist.slice(1);
   const lead={role:'user',content:RULES+'\n\nSố liệu bot vừa tính từ toàn bộ dây:\n'+ctxText(learn())+'\n\nCâu hỏi của anh ở tin cuối.'};
-  try{const run=t=>sample([lead,...hist],Object.assign({signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}},t?{tools:TOOLS}:{cache:false}));
+  try{const run=t=>sample([lead,...hist],Object.assign({signal:ctl.signal,model:'claude-opus-5-5',modelTier:'complex',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}},t?{tools:TOOLS}:{cache:false}));
     let res;try{res=await run(true)}catch(e){if(e&&(e.code==='tools_unavailable'||e.code==='invalid_request')&&!e.text)res=await run(false);else throw e}const {text}=res;
     b.textContent=text;turns.push({role:'assistant',content:text});
     tierInfo=((res.modelApplied||'')+(res.modelTierApplied?' (mức '+({default:'mặc định',complex:'cao nhất',quick:'nhanh'}[res.modelTierApplied]||res.modelTierApplied)+')':'')).trim();$('#cb-mode').title='Trả lời bằng Claude'+(tierInfo?': '+tierInfo:'')}
