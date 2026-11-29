@@ -347,7 +347,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 18:30</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 19:00</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -362,6 +362,13 @@ details.more[open]>summary{margin-bottom:2px}
         <button class="btn small bad" id="prof-del">Xóa acc đang chọn</button>
         <div class="btnrow" id="prof-delask" hidden><span class="hint" style="align-self:center">Xóa hết dây của acc này?</span><button class="btn small bad" id="prof-del-yes">Xóa</button><button class="btn small" id="prof-del-no">Hủy</button></div>
         <p class="hint" id="prof-msg">Mỗi acc có dây, dây đã vô và thẻ bên Đập thẻ riêng. Bảng tỷ lệ và giao diện dùng chung. Acc nào cũng xóa được; còn một acc thì xóa sẽ làm trống dây.</p>
+        <details id="xf" class="stack"><summary><b>Chuyển dây sang link khác</b></summary>
+          <p class="hint">Dùng để đưa dây của mọi acc từ GitHub Pages sang link Claude (hoặc máy khác). Bên có dây: bấm Sao chép. Bên cần dây: dán vào ô rồi bấm Nạp.</p>
+          <div class="btnrow"><button class="btn small primary" id="xf-copy">Sao chép toàn bộ dữ liệu</button></div>
+          <textarea id="xf-box" rows="3" placeholder="Dán mã dữ liệu vào đây" style="width:100%;font-size:.75rem"></textarea>
+          <div class="btnrow"><button class="btn small" id="xf-load">Nạp dữ liệu (thay dữ liệu ở đây)</button></div>
+          <p class="hint" id="xf-msg"></p>
+        </details>
       </div>
     </div>
   <div class="seg" id="theme" style="min-width:220px" aria-label="Giao diện"><button data-t="light">Sáng</button><button data-t="dark">Tối</button><button data-t="auto">Theo máy</button></div>
@@ -2206,6 +2213,19 @@ window.FCOSim={attempt,pOf,runMany,dropOf};
 draw();
 })();
 
+/* ---------- Chuyển dữ liệu giữa các link ---------- */
+(function(){const msg=t=>{$('#xf-msg').textContent=t};
+  const snap=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('fcolab_')&&k!=='fcolab_theme')o[k]=localStorage.getItem(k)}}catch(e){}return o};
+  $('#xf-copy').onclick=async()=>{const o=snap(),n=Object.keys(o).length;if(!n){msg('Ở đây chưa có dữ liệu để sao chép.');return}
+    const t='FCOLAB1:'+JSON.stringify(o);$('#xf-box').value=t;
+    try{await navigator.clipboard.writeText(t);msg(`Đã sao chép ${n} mục (${Math.round(t.length/1024)} KB). Mở link Claude, vào Quản lý acc, dán vào ô rồi bấm Nạp.`)}
+    catch(e){$('#xf-box').select();msg('Trình duyệt chặn sao chép tự động. Mã đã ở trong ô, anh bôi đen toàn bộ và sao chép tay.')}};
+  $('#xf-load').onclick=()=>{if(MEM){msg('Đang ở chế độ admin xem, không nạp được.');return}
+    const t=$('#xf-box').value.trim();let o;try{if(!t.startsWith('FCOLAB1:'))throw 0;o=JSON.parse(t.slice(8));if(!o||typeof o!=='object')throw 0}catch(e){msg('Mã không hợp lệ. Anh dán đúng mã vừa sao chép (bắt đầu bằng FCOLAB1:).');return}
+    const ks=Object.keys(o).filter(k=>k.startsWith('fcolab_')&&typeof o[k]==='string');if(!ks.length){msg('Mã không có dữ liệu.');return}
+    try{Object.keys(snap()).forEach(k=>localStorage.removeItem(k));ks.forEach(k=>localStorage.setItem(k,o[k]))}catch(e){msg('Không lưu được trên trình duyệt này: '+(e&&e.message||e));return}
+    msg(`Đã nạp ${ks.length} mục, đang tải lại…`);setTimeout(()=>location.reload(),400)};
+})();
 /* ---------- Trợ lý tư vấn ----------
    Học toàn bộ dây của acc đang chọn mỗi lần được hỏi, rồi tư vấn "vô hay không" kèm tỷ lệ.
    Trên link Claude: Claude giải thích dựa trên số liệu app tính sẵn. Nơi khác: trả lời tự động. */
@@ -2322,7 +2342,7 @@ async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').valu
   finally{busy=false;$('#cb-send').hidden=false;$('#cb-stop').hidden=true;$('#cb-fab').classList.remove('think')}}
 $('#cb-fab .cbav').innerHTML=AV;$('#cb-head-av').innerHTML=AV;
 const open=v=>{$('#cb-panel').hidden=!v;$('#cb-fab').setAttribute('aria-expanded',v?'true':'false');$('#cb-fab').classList.toggle('on',v);
-  if(v){if(!box.children.length){const c=learn();bubble('bot',`Chào anh, em là Lab Bot. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em xem dây, hôm nay và tỷ lệ kèo cho anh.`)}$('#cb-in').focus()}};
+  if(v){if(!box.children.length){const c=learn();bubble('bot',c.nAll?`Chào anh, em là Lab Bot. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em xem dây, hôm nay và tỷ lệ kèo cho anh.`:`Chào anh, em là Lab Bot. Ở đây chưa có dây +${c.lv} nào của ${c.acc}. Nếu dây đang nằm bên GitHub Pages: bên đó vào Quản lý acc → Chuyển dây sang link khác → Sao chép, rồi qua đây dán vào cùng chỗ và bấm Nạp.`)}$('#cb-in').focus()}};
 $('#cb-fab').onclick=()=>open($('#cb-panel').hidden);$('#cb-close').onclick=()=>open(false);
 $('#cb-panel').addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 $('#cb-form').onsubmit=e=>{e.preventDefault();ask($('#cb-in').value)};
