@@ -174,7 +174,7 @@ td input{width:80px;padding:4px 6px;text-align:right}
 @media (max-width:520px){.cbpanel{right:8px;left:8px;width:auto;bottom:72px;height:calc(100vh - 92px)}.cbfab{right:12px;bottom:12px}.cbfab .cbfl{display:none}.cbfab{padding:4px}}
 .cbfab{touch-action:none;user-select:none}.cbfab.drag{cursor:grabbing;transform:scale(1.06)}.cbhead{cursor:move;touch-action:none}
 @media (prefers-reduced-motion:reduce){.cbfab .cbav,.cbeye{animation:none!important}}
-/* ---- Lab Bot 3D ---- */
+/* ---- Chuyên Gia 3D ---- */
 .cbfab{perspective:500px;background:linear-gradient(145deg,#3d6bff 0%,#1b3fb8 45%,#0c2473 100%);border:0;box-shadow:0 2px 0 #6f93ff inset,0 -3px 0 rgba(0,0,0,.35) inset,0 10px 0 -2px #0a1d5c,0 18px 30px rgba(8,24,90,.55);padding:6px 18px 6px 6px}
 .cbfab:hover{transform:translateY(-3px)}.cbfab:active{transform:translateY(3px);box-shadow:0 2px 0 #6f93ff inset,0 -3px 0 rgba(0,0,0,.35) inset,0 4px 0 -2px #0a1d5c,0 8px 16px rgba(8,24,90,.5)}
 .cbfab .cbfl{text-shadow:0 2px 0 rgba(0,0,0,.35);color:#fff3c4}
@@ -374,7 +374,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 21:20</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 21:30</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -815,9 +815,9 @@ details.more[open]>summary{margin-bottom:2px}
 </section>
 
 <!-- ============ TRỢ LÝ TƯ VẤN ============ -->
-<button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel" title="Lab Bot tư vấn — kéo để di chuyển, bấm đúp để về góc"><span class="cbav"></span><span class="cbfl">Hỏi Lab Bot</span></button>
+<button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel" title="Chuyên Gia tư vấn — kéo để di chuyển, bấm đúp để về góc"><span class="cbav"></span><span class="cbfl">Hỏi Chuyên Gia</span></button>
 <section id="cb-panel" class="cbpanel" role="dialog" aria-label="Trợ lý tư vấn" hidden>
-  <div class="cbhead"><span class="cbav" id="cb-head-av"></span><span class="cbttl"><b>Lab Bot</b><small>Học dây của anh, tư vấn vô kèo</small></span><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Bắt đầu lại">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
+  <div class="cbhead"><span class="cbav" id="cb-head-av"></span><span class="cbttl"><b>Chuyên Gia</b><small>Học dây của anh, tư vấn vô kèo</small></span><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Bắt đầu lại">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
   <div class="cbmsgs" id="cb-msgs" aria-live="polite"></div>
   <div class="cbchips" id="cb-chips"><button>Có nên vô kèo chính không?</button><button>Học dây của anh thế nào?</button><button>Tỷ lệ kèo chính bao nhiêu?</button><button>Dây hiện tại thế nào?</button><button>Cảm giác thấy đẹp trúng bao nhiêu?</button><button>Hôm nay nên dừng chưa?</button></div>
   <form class="cbform" id="cb-form"><input id="cb-in" type="text" placeholder="Hỏi trợ lý…" autocomplete="off" aria-label="Câu hỏi"><button class="btn small primary" id="cb-send">Gửi</button><button type="button" class="btn small" id="cb-stop" hidden>Dừng</button></form>
@@ -2339,7 +2339,7 @@ function learn(){
     appRec:(typeof sigRecord==='function'?sigRecord():'').replace(/<[^>]+>/g,'').trim(),
     scan:ENG.scan(),feelS:ENG.stat(ENG.filt({cap:'',thay_dep:true}))}
 }
-// ===== Bộ máy tính riêng của Lab Bot (độc lập với tín hiệu của app) =====
+// ===== Bộ máy tính riêng của Chuyên Gia (độc lập với tín hiệu của app) =====
 const ENG=(()=>{
   const q=r=>pOf(r.cap_hien_tai,r.so_vach!=null?r.so_vach:5);
   const dsOf=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
@@ -2421,7 +2421,7 @@ function ctxText(c){const V=verdict(c),S=c.scan.S;return [
   `Thấy đẹp: ${fs(c.feelS)} (${c.feelS.ket_luan})${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
   `Hôm nay: mồi ở mức này ${fr(c.todayBait)}; kèo chính ${fr(c.todayMain)}, tạch ${c.todayMainFail}.`,
   `Kết luận sơ bộ của bot: ${V.title}. ${V.why.join(' ')}`].join('\n')}
-const RULES=`Em là "Lab Bot", chuyên gia phân tích dữ liệu đập thẻ FC Online của anh Thi, nằm trong app "Phòng Lab Đập Thẻ". Xưng "em", gọi "anh", tiếng Việt.
+const RULES=`Em là "Chuyên Gia", chuyên gia phân tích dữ liệu đập thẻ FC Online của anh Thi, nằm trong app "Phòng Lab Đập Thẻ". Xưng "em", gọi "anh", tiếng Việt.
 Em tư vấn ĐỘC LẬP: không dựa vào tín hiệu "vô được/mồi tiếp" của app, mà tự tính trên toàn bộ dây anh đã nhập.
 Cách làm:
 1. Đọc bảng quét sẵn bên dưới. Khi cần kiểm thêm giả thuyết (đuôi khác, con đầu, số con xịt, khung giờ, ngày, vạch, kèo chính, Thấy đẹp, mọi acc, mức khác) thì gọi công cụ thong_ke (tối đa 3 lần), hoặc day_gan_day để xem dây gần đây.
@@ -2479,7 +2479,7 @@ async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').valu
   finally{busy=false;$('#cb-send').hidden=false;$('#cb-stop').hidden=true;$('#cb-fab').classList.remove('think')}}
 $('#cb-fab .cbav').innerHTML=AV;$('#cb-head-av').innerHTML=AV;
 const open=v=>{$('#cb-panel').hidden=!v;$('#cb-fab').setAttribute('aria-expanded',v?'true':'false');$('#cb-fab').classList.toggle('on',v);
-  if(v){if(!box.children.length){const c=learn();bubble('bot',c.nAll?`Chào anh, em là Lab Bot. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em xem dây, hôm nay và tỷ lệ kèo cho anh.`:`Chào anh, em là Lab Bot. Ở đây chưa có dây +${c.lv} nào của ${c.acc}. Nếu dây đang nằm bên GitHub Pages: bên đó vào Quản lý acc → Chuyển dây sang link khác → Sao chép, rồi qua đây dán vào cùng chỗ và bấm Nạp.`)}$('#cb-in').focus()}};
+  if(v){if(!box.children.length){const c=learn();bubble('bot',c.nAll?`Chào anh, em là Chuyên Gia. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em xem dây, hôm nay và tỷ lệ kèo cho anh.`:`Chào anh, em là Chuyên Gia. Ở đây chưa có dây +${c.lv} nào của ${c.acc}. Nếu dây đang nằm bên GitHub Pages: bên đó vào Quản lý acc → Chuyển dây sang link khác → Sao chép, rồi qua đây dán vào cùng chỗ và bấm Nạp.`)}$('#cb-in').focus()}};
 $('#cb-fab').onclick=()=>open($('#cb-panel').hidden);$('#cb-close').onclick=()=>open(false);
 $('#cb-panel').addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 $('#cb-form').onsubmit=e=>{e.preventDefault();ask($('#cb-in').value)};
