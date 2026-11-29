@@ -376,7 +376,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:40</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:50</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -2396,9 +2396,13 @@ const ENG=(()=>{
     if(S.L>=1)add(S.deep?'con cuối về sâu':'con cuối về nông',{ve_sau:S.deep});
     add('mọi acc, cùng đuôi',S.L>=2?{acc:'tat_ca',duoi:S.h.slice(-2).join('')}:{acc:'tat_ca'});
     return{S,F}}
-  function recent(n,f){const a=filt(Object.assign({},f,{loai:undefined})).sort((x,y)=>(x.thu_tu??0)-(y.thu_tu??0));let out=[],cur='';
-    a.forEach(r=>{cur+=(r.loai==='chinh'?'[c]':'')+(r.thay_dep?'!':'')+(r.ket_qua?'LÊN':r.ve_cap)+' ';if(r.ket_qua){out.push((r._ds||'')+': '+cur.trim());cur=''}});
-    if(cur)out.push('đang dở: '+cur.trim());return out.slice(-Math.max(1,Math.min(40,+n||15)))}
+  // danh sách dây (gọn): mỗi dây "dd/mm: 4 3 2 LÊN"; lọc theo ngày, lấy từ cũ→mới hoặc mới→cũ, tối đa ~30 KB
+  function recent(n,f){f=f||{};const a=filt({cap:f.cap,acc:f.acc,tu_ngay:f.tu_ngay,den_ngay:f.den_ngay}).sort((x,y)=>(x.acc_id<y.acc_id?-1:x.acc_id>y.acc_id?1:0)||(x.thu_tu??0)-(y.thu_tu??0));let out=[],cur='',d0='';
+    a.forEach(r=>{if(!cur)d0=r._ds||'';cur+=(r.loai==='chinh'?'c':'')+(r.thay_dep?'!':'')+(r.ket_qua?'LÊN':r.ve_cap)+' ';if(r.ket_qua){out.push(d0+': '+cur.trim());cur=''}});
+    if(cur)out.push('đang dở ('+d0+'): '+cur.trim());const tot=out.length;n=Math.max(1,Math.min(1000,+n||tot));
+    let pick=f.thu_tu==='cu_truoc'?out.slice(0,n):out.slice(-n);const bo=+f.bo_qua||0;if(bo)pick=f.thu_tu==='cu_truoc'?out.slice(bo,bo+n):out.slice(Math.max(0,tot-bo-n),tot-bo);
+    let txt=pick.join('\n');let cut=0;while(txt.length>30000&&pick.length>1){pick=f.thu_tu==='cu_truoc'?pick.slice(0,-1):pick.slice(1);cut++;txt=pick.join('\n')}
+    return `Tổng ${tot} dây khớp bộ lọc; trả ${pick.length} dây${cut?` (cắt bớt ${cut} vì giới hạn dung lượng, dùng bo_qua hoặc lọc ngày để xem tiếp)`:''}. Ký hiệu: số = về +mấy, LÊN = lên, c = kèo chính, ! = Thấy đẹp.\n`+txt}
   return{rows,filt,stat,scan,recent,state}})();
 const lift=x=>x.E>0?x.w/x.E:NaN;
 const fr=x=>`${x.w}/${x.n}${x.n?' ('+pct(x.w/x.n)+')':''}, bảng dự kiến ${fmt(x.E,1)}`;
@@ -2436,7 +2440,7 @@ Anh đã thuộc bảng tỷ lệ: KHÔNG nhắc tỷ lệ phần trăm của b�
 Em tư vấn ĐỘC LẬP với tín hiệu "vô được/mồi tiếp" của app; tự tính trên toàn bộ dây anh đã nhập.
 Cách làm:
 1. Đọc bảng quét sẵn bên dưới (đuôi, con đầu, số con xịt, dây trước, độ nóng 20 lượt, cặp, về sâu/nông, giờ, thứ, hôm nay, mọi acc).
-2. Gọi công cụ thong_ke (tối đa 3 lần) để dò thêm tín hiệu khác hoặc kết hợp (vd đuôi + con đầu, dây trước dài + đã xịt nhiều, khung giờ quen của anh, mọi acc); day_gan_day để nhìn dây gần đây.
+2. Gọi công cụ thong_ke (tối đa 3 lần) để dò thêm tín hiệu khác hoặc kết hợp (vd đuôi + con đầu, dây trước dài + đã xịt nhiều, khung giờ quen của anh, mọi acc); day_gan_day để đọc dây (mặc định trả toàn bộ dây của mức đó, từ ngày đầu tiên; nếu bị cắt thì lọc theo ngày).
 3. Em quét nhiều tín hiệu cùng lúc nên dễ gặp tín hiệu ăn may; tín hiệu chỉ được coi là thật khi: n ≥ 30, p < 0,01, và lệch cùng chiều ở cả nua_dau lẫn nua_sau. Thiếu thì gọi là "nhỉnh, chưa chắc".
 Trả lời (khoảng 120 chữ, gạch đầu dòng ngắn):
 - Dòng đầu: "Có tín hiệu lên — vô được" / "Tín hiệu yếu" / "Chưa có tín hiệu — mồi tiếp" / "Tín hiệu xấu — chờ".
@@ -2446,9 +2450,9 @@ Không bịa số, không hứa chắc lên; nếu anh tạch nhiều mà muốn
 const TOOLS=[{name:'thong_ke',description:'Đếm số lần ép khớp điều kiện trên dữ liệu của anh. Trả về n, len, tỷ lệ thật, tỷ lệ bảng, gap, p_cao, p_thap, nua_dau, nua_sau, ket_luan. Bỏ trống trường nào là không lọc trường đó; mặc định acc đang chọn và mức đang đập.',
   inputSchema:{type:'object',properties:{cap:{type:'integer',description:'mức hiện tại, vd 6 nghĩa +6→+7'},acc:{type:'string',enum:['nay','tat_ca']},loai:{type:'string',enum:['chinh','moi','tat_ca']},vach_tu:{type:'number'},vach_den:{type:'number'},duoi:{type:'string',description:'các con xịt ngay trước lượt, cũ→mới, vd "34" = vừa xịt +3 rồi +4'},con_dau:{type:'integer',description:'con xịt đầu tiên của dây'},so_xit_tu:{type:'integer'},so_xit_den:{type:'integer'},gio_tu:{type:'integer'},gio_den:{type:'integer'},thu:{type:'integer',description:'0=CN..6=T7'},ngay:{type:'string',description:'dd/mm'},tu_ngay:{type:'string'},den_ngay:{type:'string'},thay_dep:{type:'boolean'},bao_vo:{type:'boolean'},day_truoc_tu:{type:'integer',description:'độ dài dây trước (số con xịt trước lần lên trước)'},day_truoc_den:{type:'integer'},len_20_tu:{type:'integer',description:'số lần lên trong 20 lượt liền trước'},len_20_den:{type:'integer'},cap_doi:{type:'boolean',description:'2 con xịt cuối trùng nhau'},ve_sau:{type:'boolean',description:'con xịt cuối về mức thấp (≤ mức−4)'}}},
   execute:i=>ENG.stat(ENG.filt(i||{}))},
- {name:'day_gan_day',description:'Liệt kê các dây gần đây ở một mức (mỗi dây một dòng: các con xịt rồi LÊN; [c]=kèo chính, !=Thấy đẹp).',
-  inputSchema:{type:'object',properties:{cap:{type:'integer'},so_day:{type:'integer'},acc:{type:'string',enum:['nay','tat_ca']}}},
-  execute:i=>ENG.recent((i||{}).so_day,{cap:(i||{}).cap,acc:(i||{}).acc})}];
+ {name:'day_gan_day',description:'Liệt kê dây ở một mức, mỗi dây một dòng "dd/mm: các con xịt rồi LÊN". Mặc định trả TOÀN BỘ dây (mới nhất ở cuối), tối đa khoảng 30 KB; nếu bị cắt thì dùng tu_ngay/den_ngay hoặc bo_qua để xem phần còn lại.',
+  inputSchema:{type:'object',properties:{cap:{type:'integer'},acc:{type:'string',enum:['nay','tat_ca']},so_day:{type:'integer',description:'số dây muốn lấy; bỏ trống = tất cả'},tu_ngay:{type:'string',description:'dd/mm'},den_ngay:{type:'string',description:'dd/mm'},thu_tu:{type:'string',enum:['moi_truoc','cu_truoc'],description:'moi_truoc: lấy các dây mới nhất; cu_truoc: lấy từ dây cũ nhất'},bo_qua:{type:'integer',description:'bỏ qua bao nhiêu dây (phân trang)'}}},
+  execute:i=>{i=i||{};return ENG.recent(i.so_day,{cap:i.cap,acc:i.acc,tu_ngay:i.tu_ngay,den_ngay:i.den_ngay,thu_tu:i.thu_tu,bo_qua:i.bo_qua})}}];
 // ---- trả lời tự động ----
 const isGo=s=>/vô|kèo|nên|được không|có ổn|chính/.test(s);
 function auto(q){const c=learn(),s=q.toLowerCase();
