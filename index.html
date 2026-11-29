@@ -200,6 +200,7 @@ td input{width:80px;padding:4px 6px;text-align:right}
 :root[data-theme="dark"] .cbm.bot{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 60%),var(--line)}:root[data-theme="dark"] .cbchips button{background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0)),var(--bg)}
 @media (max-width:520px){.cbfab .cbav{width:54px;height:54px;margin:-10px -4px -6px -4px}.cbfab{padding:6px}}
 @media (prefers-reduced-motion:reduce){.cbfab .cbav,.cbhead #cb-head-av,.cbpanel{animation:none!important}}
+.cbcard.flat{transform:none;box-shadow:none;background:none;border-top:0;border-right:0;border-bottom:0;padding:2px 0 2px 12px}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
 .simcard.img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -374,7 +375,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 21:50</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:10</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -516,10 +517,10 @@ details.more[open]>summary{margin-bottom:2px}
     <h2>Dây tiếp theo</h2>
     <div class="signal" id="d-signal"></div>
     <div class="card" style="border-top-color:var(--gold)">
-      <h3>Tỷ lệ thẻ chính nếu vô bây giờ</h3>
-      <div class="big" id="d-pm">–</div>
-      <dl class="kv" id="d-pmkv"></dl>
-      <details class="settings" style="margin-top:8px"><summary class="hint" style="cursor:pointer">Cách tính</summary><p class="hint" style="margin-top:6px">Công thức: tỷ lệ trần (bảng) × vạch chính/5 × thực tế so với bảng × dây hiện tại so với chung × hệ số vạch mồi. Mỗi lần đập trong dây được so với kỳ vọng của bảng theo đúng số vạch lúc đập (vạch mồi v…, vạch chính c…; không ghi thì coi là 5 vạch). Tối đa 95%.</p></details>
+      <h3>Tín hiệu lên lúc này</h3>
+      <p class="hint" style="margin:0 0 8px">Chuyên Gia tự quét dây của acc này, độc lập với ô gợi ý ở trên. Tín hiệu chỉ được tính khi gặp từ 30 lần, khó do ngẫu nhiên (p &lt; 0,01, vì quét nhiều tín hiệu cùng lúc) và đúng ở cả nửa dữ liệu cũ lẫn mới.</p>
+      <div id="d-sigscan"><p class="hint">Đang quét…</p></div>
+      <div hidden><div id="d-pm"></div><dl id="d-pmkv"></dl></div>
     </div>
     <details class="settings more" id="d-more">
     <summary class="lbl" style="cursor:pointer">Bảng chi tiết: dò dây, dây đẹp, kiểm chứng tín hiệu</summary>
@@ -1377,7 +1378,7 @@ function renderDay(){renderRead();
   if(D.cL>=D.Lmax){sig.className='signal';sig.style.borderColor='var(--bad)';sig.innerHTML=`<b>Dây quá dài, dừng</b>Đã ${D.cL} lần thua liên tiếp. Với ${dVach?vtxt(dVach):5} vạch mồi (khoảng ${pct(pBait)} mỗi lần), chỉ khoảng 10% dây kéo dài tới ${D.Lmax} lần. Dây này bất thường, nên nghỉ, lần sau quay lại mồi tiếp. Dây chỉ kết thúc khi có thẻ lên +${dLv+1}.`}
   else if(badPat){sig.className='signal';sig.style.borderColor='var(--bad)';sig.innerHTML=`<b>Dây xấu, dừng</b>Sau dây ${PK.by} tỷ lệ thấp hơn mức chung ×${fmt(lift,2)}, đã chứng minh qua ${PK.n} mẫu (p = ${fmt(PK.pv,3)}). Thẻ chính lúc này chỉ ${pct(D.pm)}. Mồi tiếp rồi xem lại.`}
   else if(D.pauseLeft>0&&!goodNow){sig.className='signal';sig.style.borderColor='var(--warn)';sig.innerHTML=`<b>Mồi tiếp, chờ dãy đẹp</b>${D.mainHit?`Kèo chính vừa <strong>tạch</strong> lúc app báo vô${D.goFailTk.length>1?` (đợt này: ${D.goFailTk.join(', ')})`:''}.`:`Lần báo vô ${D.goRounds>1?'thứ '+D.goRounds+' ':''}vừa rồi thua liền <strong>${GO_FAIL} lần</strong> (${D.goFailTk.join(', ')}).`} App tính lại: ${D.pauseT.src==='data'?`các dây trước của anh đã dài hơn ${D.pauseT.c} lần thua (${D.pauseT.lens.join(', ')}) thường lên ở khoảng <strong>lần thua thứ ${D.pauseT.T}</strong>`:`chưa có đủ 2 dây trước dài hơn ${D.pauseT.c} lần thua để so (mới ${D.pauseT.lens.length}), tạm tính theo bảng: thêm ${D.LminBase} lần, tới <strong>lần thua thứ ${D.pauseT.T}</strong>`}. App dò dây sau mỗi lần mồi: cách dò đáng tin nào báo đẹp thì báo vô ngay; không gặp thì muộn nhất ở lần thua thứ ${D.pauseT.T} (còn ${D.pauseLeft} lần). Dây đã ${D.cL} lần thua, dừng hẳn ở ${D.Lmax} lần.<br><span class="hint">${detTxt}</span>`}
-  else if(D.cL<D.Lmin&&!goodNow){sig.className='signal';sig.innerHTML=`<b>Mồi trước</b>${detTxt} Dây mới ${D.cL} lần thua; chưa có dãy đẹp rõ thì mồi tới ${D.Lmin} lần thua ${D.earlyRule?'(dây trước dài nên vô sớm, bình thường '+D.LminBase+')':''}, còn ${D.Lmin-D.cL} lần. Kèo chính ≈ ${pct(D.pm)}.`}
+  else if(D.cL<D.Lmin&&!goodNow){sig.className='signal';sig.innerHTML=`<b>Mồi trước</b>${detTxt} Dây mới ${D.cL} lần thua; chưa có dãy đẹp rõ thì mồi tới ${D.Lmin} lần thua ${D.earlyRule?'(dây trước dài nên vô sớm, bình thường '+D.LminBase+')':''}, còn ${D.Lmin-D.cL} lần.`}
   else if(badNow){sig.className='signal';sig.style.borderColor='var(--warn)';sig.innerHTML=`<b>Chờ, dây đang xấu</b>${detTxt} Mồi tiếp rồi app dò lại. Dây ${D.cL} lần thua, dừng ở ${D.Lmax}.`}
   else{sig.className='signal go';sig.innerHTML=`<b>${goodNow?'Vô được, dây đẹp':'Vô được'}${D.goRounds?' (lần '+(D.goRounds+1)+')':''}</b>${detTxt}${goodNow?'':' Vô theo số lần thua.'} ${D.goRounds?`Sau ${D.goRounds} lần báo vô bị thua, app đọc dây lại và gợi ý vô. ${D.goFailNow?`Lần này đã thua ${D.goFailNow}/${GO_FAIL}. `:''}`:(D.goFailNow?`Đang báo vô, đã thua ${D.goFailNow}/${GO_FAIL} (thua đủ ${GO_FAIL} lần hoặc kèo chính tạch thì app tính lại). `:'')}Tỷ lệ thật thẻ chính ${vtxt(dVmain)} vạch: <strong>${pct(D.pm)}</strong>${PK.reliable?` (dây ${PK.by} ×${fmt(lift,2)}, đã chứng minh)`:' (bảng Garena, dây chưa chứng minh được gì nên không cộng)'}.  Trung bình ${fmt(1/Math.max(0.01,D.pm),1)} kèo lên 1 kèo.${dVmain<5?` Đủ 5 vạch ≈ ${pct(pm5)}.`:''}`}
   // Quy luật (29/10): app tự học "dây đẹp" của RIÊNG acc đang chọn: chỉ theo đuôi dây 2–4 con (đã bỏ 'dây dài' vì qua mốc là lượt nào cũng báo).
@@ -1417,7 +1418,7 @@ function renderDay(){renderRead();
    if(stop){sig.className='signal';sig.style.borderColor='var(--bad)';sig.innerHTML=`<b>Dây quá dài</b>Đã ${D.cL} lần thua, chạm mức dừng ${D.Lmax}.`}
    else if(ATT.length<MIN_ATT){sig.className='signal';sig.innerHTML=`<b>Chưa đủ dữ liệu</b>Acc này mới có ${ATT.length} lần đập ở mức này (cần ít nhất ${MIN_ATT}).`}
    else if(D.cL===0){sig.className='signal';sig.innerHTML=`<b>Mồi tiếp, đừng vô</b>Vừa lên xong${snap.g0.n?`: lượt kế chỉ lên ${snap.g0.w}/${snap.g0.n}`:''}.${note}`}
-   else if(hit){sig.className='signal go';sig.innerHTML=`<b>Dây đẹp – vô được</b>Khớp <strong>${lb(hit.k)}</strong>: trên dây của acc này lên ${hit.w}/${hit.n} (${pct(hit.w/hit.n)}, ×${fmt(hit.raw,2)} mức chung). Kèo chính ${vtxt(dVmain)} vạch ≈ ${pct(D.pm)}.${sigRecord()}`}
+   else if(hit){sig.className='signal go';sig.innerHTML=`<b>Dây đẹp – vô được</b>Khớp <strong>${lb(hit.k)}</strong>: trên dây của acc này lên ${hit.w}/${hit.n} (${pct(hit.w/hit.n)}, ×${fmt(hit.raw,2)} mức chung).${sigRecord()}`}
    else if(weakNow){const g=snap.firsts.find(x=>x.k===curT[0]);sig.className='signal';sig.innerHTML=`<b>Mồi tiếp</b>Khớp ${lb(tailHit.k)} nhưng con đầu dây về <strong>+${tk(curT[0])}</strong>: dây kiểu này khớp đuôi đẹp chỉ lên ${g.w}/${g.n}, app bỏ qua.`}
    else{sig.className='signal';sig.innerHTML=`<b>Mồi tiếp</b>${snap.good.length?'Chưa khớp dây đẹp.':'Acc này chưa có dây đẹp nào đủ chắc, app chưa báo vô.'}`}
    D.baitT={T:D.Lmin,src:'table',best:null,n0:0,w0:0,E0:0,R:snap.R};}
@@ -1486,7 +1487,7 @@ function renderDay(){renderRead();
    $('#d-sigsum').innerHTML=sum;const NW=L.filter(r=>!r.go&&r.ok);
    $('#d-nowins').innerHTML=NW.slice(-6).reverse().map(r=>{const d=new Date(r.t);return `<tr><td>${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</td><td style="text-align:left">${escH(r.line||'')}</td><td>${escH(r.tail||'–')}</td><td>${pct(r.pm)}</td><td>${vtxt(r.vm||5)}</td></tr>`}).join('')||'<tr><td colspan="5" style="text-align:left;color:var(--muted)">Chưa có kèo nào lên khi app không báo.</td></tr>';
    $('#d-siglog').innerHTML=L.slice(-8).reverse().map(r=>{const d=new Date(r.t);return `<tr><td>${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</td><td>${r.v2?(r.go?'<span class="pill main">Đủ ĐK</span>':'<span class="pill bad">Báo dừng</span>'):(r.go?'<span class="pill main">Báo vô (cũ)</span>':'<span class="pill">Không báo (cũ)</span>')}</td><td>${pct(r.pm)}</td><td>${vtxt(r.vm||5)}</td><td>${r.ok?'<span class="pill ok">Lên</span>':'<span class="pill bad">Tạch</span>'}</td></tr>`}).join('')||'<tr><td colspan="5" style="text-align:left;color:var(--muted)">Chưa có kèo chính nào.</td></tr>';}
-  {const mi=$('#d-mini'),tb=sig.querySelector('b');mi.className=sig.className+' mini';mi.style.borderColor=sig.style.borderColor;mi.innerHTML=`<b>${tb?escH(tb.textContent):''}</b><span>Thẻ chính ${vtxt(dVmain)} vạch ≈ ${pct(D.pm)} · dây hiện tại ${D.cL} lần thua${dSlotMode==='cur'?` · khung ${slotLabel(slotOf(new Date().getHours()))}`:''}</span>`;}
+  {const mi=$('#d-mini'),tb=sig.querySelector('b');mi.className=sig.className+' mini';mi.style.borderColor=sig.style.borderColor;mi.innerHTML=`<b>${tb?escH(tb.textContent):''}</b><span>Dây hiện tại ${D.cL} lần thua${dSlotMode==='cur'?` · khung ${slotLabel(slotOf(new Date().getHours()))}`:''}</span>`;}
   const row=(k,G,isCur)=>{const r=shrink(G.s,G.n,D.p0),l=D.p0?r/D.p0:0;return `<tr${isCur?' style="background:var(--gold-soft)"':''}><td>${k}${isCur?' ◀':''}</td><td>${G.n}</td><td>${G.s}</td><td>${pct(r)}</td><td style="color:${l>=1.4?'var(--ok)':l<=0.7?'var(--bad)':'var(--muted)'}">×${fmt(l,1)}</td></tr>`};
   $('#d-t1').innerHTML=['^','S',...D.keys.slice(1)].filter(k=>D.g1[k]).map(k=>row(lab(k),D.g1[k],k===D.c1)).join('');
   $('#d-t2').innerHTML=Object.entries(D.g2).filter(([k,G])=>G.n>=3&&k.length===2&&k[0]!=='^').sort((a,b)=>shrink(b[1].s,b[1].n,D.p0)-shrink(a[1].s,a[1].n,D.p0)).map(([k,G])=>row(k.replace(/S/g,dLv+1),G,k===D.c2)).join('')||`<tr><td colspan="5" style="text-align:left;color:var(--muted)">Chưa có cặp nào đủ 3 mẫu.</td></tr>`;
@@ -2375,7 +2376,7 @@ const ENG=(()=>{
     if(n>=20){const s=a.slice().sort((x,y)=>(x.timestamp??0)-(y.timestamp??0)||(x.thu_tu??0)-(y.thu_tu??0)),m=Math.floor(n/2),h=b=>{const w=b.filter(r=>r.ket_qua).length,E=b.reduce((s,r)=>s+r._q,0);return{n:b.length,len:w,gap:E>0?+(w/E).toFixed(2):null}};o.nua_dau=h(s.slice(0,m));o.nua_sau=h(s.slice(m))}
     o.ket_luan=judge(o);return o}
   function judge(o){if(o.n<30)return 'ít mẫu';const a=o.nua_dau&&o.nua_dau.gap,b=o.nua_sau&&o.nua_sau.gap;
-    if(o.p_cao<0.05&&a>1.15&&b>1.15)return 'tốt, đã kiểm chứng';if(o.p_thap<0.05&&a<0.85&&b<0.85)return 'xấu, đã kiểm chứng';
+    if(o.p_cao<0.01&&a>1.15&&b>1.15)return 'tốt, đã kiểm chứng';if(o.p_thap<0.01&&a<0.85&&b<0.85)return 'xấu, đã kiểm chứng';
     if(o.p_cao<0.05||o.p_thap<0.05)return 'lệch nhưng không giữ được ở cả hai nửa';return o.gap>1.15||o.gap<0.85?'lệch bảng nhưng chưa chứng minh (có thể do ngẫu nhiên)':'ngang bảng'}
   function state(){const {cur}=rows(),C=cur[CUR_ACC+'|'+dLv]||{h:[]},h=C.h,now=new Date();return{prevLen:C.prevLen,ru20:C.ru20,pair:h.length>=2&&h[h.length-1]===h[h.length-2],deep:h.length?h[h.length-1]<=Math.max(1,dLv-4):null,h,L:h.length,first:h.length?h[0]:null,gio:now.getHours(),thu:now.getDay(),ngay:curDayStr()}}
   // quét các đặc điểm của lượt sắp tới
@@ -2403,7 +2404,7 @@ const fr=x=>`${x.w}/${x.n}${x.n?' ('+pct(x.w/x.n)+')':''}, bảng dự kiến ${
 const fs=o=>`${o.len}/${o.n}${o.n?` (${fmt(o.ty_le,1)}%, bảng ${fmt(o.ty_le_bang,1)}%)`:''}`;
 // ---- kết luận riêng của bot: chỉ dựa vào đặc điểm đã kiểm chứng trên dữ liệu của anh ----
 const sc=o=>{if(!(o.n>0)||o.gap==null)return 0;const p=o.gap>=1?o.p_cao:o.p_thap;return (o.gap>=1?1:-1)*Math.min(4,-Math.log10(Math.max(1e-4,p||1)))};
-const tag=o=>/^tốt/.test(o.ket_luan)?'▲ tín hiệu lên (đã kiểm chứng)':/^xấu/.test(o.ket_luan)?'▼ tín hiệu xấu (đã kiểm chứng)':o.n<30?'ít mẫu':sc(o)>=1&&o.gap>=1.3?'△ nhỉnh, chưa chắc':sc(o)<=-1&&o.gap<=0.75?'▽ yếu, chưa chắc':'không có tín hiệu';
+const tag=o=>/^tốt/.test(o.ket_luan)?'▲ tín hiệu lên (đã kiểm chứng)':/^xấu/.test(o.ket_luan)?'▼ tín hiệu xấu (đã kiểm chứng)':o.n<30?'ít mẫu':sc(o)>=1.3&&o.gap>=1.2?'△ nhỉnh, chưa chắc':sc(o)<=-1&&o.gap<=0.75?'▽ yếu, chưa chắc':'không có tín hiệu';
 const fl=o=>`${o.ten}: lên ${o.len}/${o.n}${o.gap!=null?`, ×${fmt(o.gap,2)} so với thường`:''}${o.n>=30?`, p=${o.gap>=1?o.p_cao:o.p_thap}`:''}`;
 function verdict(c){const why=[];const Z=c.scan.F.slice(1),good=Z.filter(o=>/^tốt/.test(o.ket_luan)),bad=Z.filter(o=>/^xấu/.test(o.ket_luan)),weak=Z.filter(o=>/^△/.test(tag(o)));let lv,title;
   if(bad.length&&!good.length){lv='stop';title='Tín hiệu xấu, chờ';bad.forEach(o=>why.push(fl(o)+' — xấu ở cả hai nửa dữ liệu.'))}
@@ -2435,7 +2436,7 @@ Em tư vấn ĐỘC LẬP với tín hiệu "vô được/mồi tiếp" của ap
 Cách làm:
 1. Đọc bảng quét sẵn bên dưới (đuôi, con đầu, số con xịt, dây trước, độ nóng 20 lượt, cặp, về sâu/nông, giờ, thứ, hôm nay, mọi acc).
 2. Gọi công cụ thong_ke (tối đa 3 lần) để dò thêm tín hiệu khác hoặc kết hợp (vd đuôi + con đầu, dây trước dài + đã xịt nhiều, khung giờ quen của anh, mọi acc); day_gan_day để nhìn dây gần đây.
-3. Tín hiệu chỉ được coi là thật khi: n ≥ 30, p < 0,05, và lệch cùng chiều ở cả nua_dau lẫn nua_sau. Thiếu thì gọi là "nhỉnh, chưa chắc".
+3. Em quét nhiều tín hiệu cùng lúc nên dễ gặp tín hiệu ăn may; tín hiệu chỉ được coi là thật khi: n ≥ 30, p < 0,01, và lệch cùng chiều ở cả nua_dau lẫn nua_sau. Thiếu thì gọi là "nhỉnh, chưa chắc".
 Trả lời (khoảng 120 chữ, gạch đầu dòng ngắn):
 - Dòng đầu: "Có tín hiệu lên — vô được" / "Tín hiệu yếu" / "Chưa có tín hiệu — mồi tiếp" / "Tín hiệu xấu — chờ".
 - Các tín hiệu mạnh nhất kèm số (lên x/n, gấp mấy lần bình thường, p, có giữ ở hai nửa không).
@@ -2519,6 +2520,8 @@ drag(fab,true);drag($('#cb-panel .cbhead'),false);
 fab.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
 fab.addEventListener('dblclick',()=>{pos=null;try{localStorage.removeItem(KEY)}catch(e){}place()});
 addEventListener('resize',place);place();
+window.__fcoSigRender=()=>{const el=$('#d-sigscan');if(!el)return;try{el.innerHTML=card(learn()).replace('cbcard ','cbcard flat ')}catch(e){el.innerHTML='<p class="hint">Chưa quét được.</p>'}};
+let sigT=null;const _rd2=renderDay;renderDay=function(){_rd2();clearTimeout(sigT);sigT=setTimeout(window.__fcoSigRender,120)};window.__fcoSigRender();
 window.__fcoChatAsk=ask;
 })();
 
