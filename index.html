@@ -348,7 +348,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 20:30</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 21:00</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -2310,48 +2310,109 @@ function learn(){
     appDet:(()=>{const e=$('#d-signal');if(!e)return'';const t=e.cloneNode(true);const b=t.querySelector('b');if(b)b.remove();const h=t.querySelector('.hint');if(h)h.remove();return t.textContent.replace(/\s+/g,' ').trim()})(),
     appRate:(($('#d-next')||{}).textContent||'').trim(),
     appBy:(()=>{const dt=[...document.querySelectorAll('#d-nextkv dt')].find(x=>/Đang dựa theo/.test(x.textContent));return dt&&dt.nextElementSibling?dt.nextElementSibling.textContent.trim():''})(),
-    appRec:(typeof sigRecord==='function'?sigRecord():'').replace(/<[^>]+>/g,'').trim()}
+    appRec:(typeof sigRecord==='function'?sigRecord():'').replace(/<[^>]+>/g,'').trim(),
+    scan:ENG.scan(),feelS:ENG.stat(ENG.filt({cap:'',thay_dep:true}))}
 }
+// ===== Bộ máy tính riêng của Lab Bot (độc lập với tín hiệu của app) =====
+const ENG=(()=>{
+  const q=r=>pOf(r.cap_hien_tai,r.so_vach!=null?r.so_vach:5);
+  const dsOf=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+  const toT=s=>{const m=String(s||'').match(/^(\d{1,2})\/(\d{1,2})$/);if(!m)return null;const n=new Date();let d=new Date(n.getFullYear(),+m[2]-1,+m[1]);if(d>n)d=new Date(n.getFullYear()-1,+m[2]-1,+m[1]);return d.getTime()};
+  let cache=null,ck='';
+  function rows(){const R=window.FCOStats?FCOStats.buildRecords():[],key=R.length+'|'+CUR_ACC+'|'+dLv+'|'+(R.length?R[R.length-1].thu_tu:'')+'|'+dText.length;if(cache&&ck===key)return cache;
+    const by={};R.forEach(r=>{(by[r.acc_id+'|'+r.cap_hien_tai]||(by[r.acc_id+'|'+r.cap_hien_tai]=[])).push(r)});const cur={};
+    Object.entries(by).forEach(([g,a])=>{a.sort((x,y)=>(x.thu_tu??0)-(y.thu_tu??0));let h=[];
+      a.forEach(r=>{r._L=h.length;r._h=h.join('');r._first=h.length?h[0]:null;r._q=q(r);r._ds=r.timestamp!=null?dsOf(r.timestamp):'';r._wd=r.timestamp!=null?new Date(r.timestamp).getDay():null;h=r.ket_qua?[]:h.concat(r.ve_cap)});cur[g]=h});
+    cache={R,cur};ck=key;return cache}
+  function filt(f){f=f||{};const {R}=rows();const acc=f.acc==='tat_ca'?null:CUR_ACC,lv=f.cap===''?0:f.cap!=null?+f.cap:dLv;
+    const t0=toT(f.tu_ngay),t1=toT(f.den_ngay);
+    return R.filter(r=>{if(acc&&r.acc_id!==acc)return false;if(lv&&r.cap_hien_tai!==lv)return false;
+      if(f.loai==='chinh'&&r.loai!=='chinh')return false;if(f.loai==='moi'&&r.loai==='chinh')return false;
+      const v=r.so_vach!=null?r.so_vach:5;if(f.vach_tu!=null&&v<+f.vach_tu)return false;if(f.vach_den!=null&&v>+f.vach_den)return false;
+      if(f.duoi&&!r._h.endsWith(String(f.duoi).replace(/\D/g,'')))return false;
+      if(f.duoi&&r._L<String(f.duoi).replace(/\D/g,'').length)return false;
+      if(f.con_dau!=null&&r._first!==+f.con_dau)return false;
+      if(f.so_xit_tu!=null&&r._L<+f.so_xit_tu)return false;if(f.so_xit_den!=null&&r._L>+f.so_xit_den)return false;
+      if(f.gio_tu!=null&&(r.gio==null||r.gio<+f.gio_tu))return false;if(f.gio_den!=null&&(r.gio==null||r.gio>+f.gio_den))return false;
+      if(f.thu!=null&&r._wd!==+f.thu)return false;if(f.ngay&&r._ds!==f.ngay)return false;
+      if(t0!=null&&(r.timestamp==null||r.timestamp<t0))return false;if(t1!=null&&(r.timestamp==null||r.timestamp>=t1+864e5))return false;
+      if(f.thay_dep!=null&&!!r.thay_dep!==!!f.thay_dep)return false;if(f.bao_vo!=null&&!!r.bao_vo!==!!f.bao_vo)return false;return true})}
+  // P(X>=w) và P(X<=w) của tổng Bernoulli (Poisson-binomial), chính xác
+  function pb(a,w){let P=[1];for(const r of a){const p=r._q,N=new Array(P.length+1).fill(0);for(let i=0;i<P.length;i++){N[i]+=P[i]*(1-p);N[i+1]+=P[i]*p}P=N}
+    let hi=0,lo=0;for(let i=0;i<P.length;i++){if(i>=w)hi+=P[i];if(i<=w)lo+=P[i]}return{hi:Math.min(1,hi),lo:Math.min(1,lo)}}
+  function stat(a){const n=a.length,w=a.filter(r=>r.ket_qua).length,E=a.reduce((s,r)=>s+r._q,0);
+    const o={n,len:w,du_kien:+E.toFixed(2),ty_le:n?+(w/n*100).toFixed(1):null,ty_le_bang:n?+(E/n*100).toFixed(1):null,gap:E>0?+(w/E).toFixed(2):null};
+    if(n&&n<=4000){const p=pb(a,w);o.p_cao=+p.hi.toPrecision(2);o.p_thap=+p.lo.toPrecision(2)}
+    if(n>=20){const s=a.slice().sort((x,y)=>(x.timestamp??0)-(y.timestamp??0)||(x.thu_tu??0)-(y.thu_tu??0)),m=Math.floor(n/2),h=b=>{const w=b.filter(r=>r.ket_qua).length,E=b.reduce((s,r)=>s+r._q,0);return{n:b.length,len:w,gap:E>0?+(w/E).toFixed(2):null}};o.nua_dau=h(s.slice(0,m));o.nua_sau=h(s.slice(m))}
+    o.ket_luan=judge(o);return o}
+  function judge(o){if(o.n<30)return 'ít mẫu';const a=o.nua_dau&&o.nua_dau.gap,b=o.nua_sau&&o.nua_sau.gap;
+    if(o.p_cao<0.05&&a>1.15&&b>1.15)return 'tốt, đã kiểm chứng';if(o.p_thap<0.05&&a<0.85&&b<0.85)return 'xấu, đã kiểm chứng';
+    if(o.p_cao<0.05||o.p_thap<0.05)return 'lệch nhưng không giữ được ở cả hai nửa';return o.gap>1.15||o.gap<0.85?'lệch bảng nhưng chưa chứng minh (có thể do ngẫu nhiên)':'ngang bảng'}
+  function state(){const {cur}=rows(),h=cur[CUR_ACC+'|'+dLv]||[],now=new Date();return{h,L:h.length,first:h.length?h[0]:null,gio:now.getHours(),thu:now.getDay(),ngay:curDayStr()}}
+  // quét các đặc điểm của lượt sắp tới
+  function scan(){const S=state(),F=[];const add=(ten,f)=>{F.push(Object.assign({ten},stat(filt(f))))};
+    add(`mọi lượt +${dLv}`,{});
+    for(let k=1;k<=3;k++)if(S.L>=k){const t=S.h.slice(-k).join('');add(`đuôi ${S.h.slice(-k).map(x=>'+'+x).join(' ')}`,{duoi:t})}
+    if(S.L>=1)add(`con đầu dây +${S.first}`,{con_dau:S.first});
+    add(S.L?`đã xịt đúng ${S.L} con`:'lượt đầu dây (vừa lên)',{so_xit_tu:S.L,so_xit_den:S.L});
+    if(S.L>=3)add(`đã xịt từ ${S.L} con`,{so_xit_tu:S.L});
+    add(`giờ ${Math.max(0,S.gio-1)}–${Math.min(23,S.gio+1)}h`,{gio_tu:Math.max(0,S.gio-1),gio_den:Math.min(23,S.gio+1)});
+    add(`thứ ${S.thu?S.thu+1:'CN'}`,{thu:S.thu});
+    add(`hôm nay ${S.ngay}`,{ngay:S.ngay});
+    add('mọi acc, cùng đuôi',S.L>=2?{acc:'tat_ca',duoi:S.h.slice(-2).join('')}:{acc:'tat_ca'});
+    return{S,F}}
+  function recent(n,f){const a=filt(Object.assign({},f,{loai:undefined})).sort((x,y)=>(x.thu_tu??0)-(y.thu_tu??0));let out=[],cur='';
+    a.forEach(r=>{cur+=(r.loai==='chinh'?'[c]':'')+(r.thay_dep?'!':'')+(r.ket_qua?'LÊN':r.ve_cap)+' ';if(r.ket_qua){out.push((r._ds||'')+': '+cur.trim());cur=''}});
+    if(cur)out.push('đang dở: '+cur.trim());return out.slice(-Math.max(1,Math.min(40,+n||15)))}
+  return{rows,filt,stat,scan,recent,state}})();
 const lift=x=>x.E>0?x.w/x.E:NaN;
 const fr=x=>`${x.w}/${x.n}${x.n?' ('+pct(x.w/x.n)+')':''}, bảng dự kiến ${fmt(x.E,1)}`;
-// ---- kết luận vô hay không (theo điều kiện thật, không theo dáng dây) ----
-function verdict(c){const why=[];const H=c.appHead||'';
-  let lv=/vô được/i.test(H)?'go':/dừng/i.test(H)?'stop':H?'think':'think',title=H||'Chưa có dây';
-  if(H)why.push(`Dây của anh: ${H}${c.appDet?' — '+c.appDet:''}`);
-  if(c.todayMainFail>=3){lv='stop';title='Nên nghỉ hôm nay';why.unshift(`Hôm nay đã tạch ${c.todayMainFail} kèo chính, nên nghỉ để giữ phôi.`)}
-  else if(lv==='go'&&c.todayBait.n>=30&&c.todayBait.E>=4&&c.todayBait.w<=c.todayBait.E*0.35){lv='think';why.push(`Mồi hôm nay lên ${c.todayBait.w}/${c.todayBait.n}, thấp hơn hẳn dự kiến ${fmt(c.todayBait.E,1)}: hôm nay đang "lạnh", cân nhắc.`)}
-  if(c.v<4)why.push(`Thẻ chính mới ${vtxt(c.v)} vạch. Lên 4 vạch được ${pct(c.p4)}, full ${pct(c.pFull)}.`);
-  if(c.feelOn){const good=c.feel.n>=10&&c.feel.w>=2*c.feel.E;why.push(`Anh đang bấm Thấy đẹp. Cảm giác của anh tới giờ lên ${c.feel.w}/${c.feel.n} (bảng ${fmt(c.feel.E,1)})${good?', đang trúng hơn hẳn bảng.':'.'}`)}
+const fs=o=>`${o.len}/${o.n}${o.n?` (${fmt(o.ty_le,1)}%, bảng ${fmt(o.ty_le_bang,1)}%)`:''}`;
+// ---- kết luận riêng của bot: chỉ dựa vào đặc điểm đã kiểm chứng trên dữ liệu của anh ----
+function verdict(c){const why=[];const Z=c.scan.F.slice(1),good=Z.filter(o=>/^tốt/.test(o.ket_luan)),bad=Z.filter(o=>/^xấu/.test(o.ket_luan));let lv,title;
+  if(c.todayMainFail>=3){lv='stop';title='Nên nghỉ hôm nay';why.push(`Hôm nay đã tạch ${c.todayMainFail} kèo chính, nên nghỉ để giữ phôi.`)}
+  else if(bad.length){lv='stop';title='Chưa nên vô';bad.forEach(o=>why.push(`Sau "${o.ten}": lên ${fs(o)}, thấp hơn bảng và giữ ở cả hai nửa dữ liệu.`))}
+  else if(good.length){lv='go';title='Vô được';good.forEach(o=>why.push(`Sau "${o.ten}": lên ${fs(o)}, cao hơn bảng ×${fmt(o.gap,2)} và giữ ở cả hai nửa dữ liệu (p=${o.p_cao}).`))}
+  else{lv='think';title='Không có lợi thế';why.push(`Em quét ${Z.length} đặc điểm của lượt sắp tới, chưa đặc điểm nào lệch bảng mà giữ được ở cả hai nửa dữ liệu. Vô lúc này hay chờ đều bằng tỷ lệ bảng.`)}
+  if(c.feelOn){const f=c.feelS;why.push(`Anh bấm Thấy đẹp: tới giờ lên ${fs(f)} — ${f.ket_luan}.`);if(lv==='think'&&/^tốt/.test(f.ket_luan)){lv='go';title='Vô được (theo cảm giác)'}}
+  if(c.v<5)why.push(`Thẻ chính ${vtxt(c.v)} vạch: lên full vạch được ${pct(c.pFull)} thay vì ${pct(c.pm)}.`);
   return {lv,title,why}}
-function card(c){const V=verdict(c),T=c.tails.length?c.tails[c.tails.length-1]:null,best=c.tails.filter(t=>t.n>=8).pop()||T;
-  const dline=best?`Dây giống hiện tại (đuôi ${best.key}) trên ${c.nAll} lượt đã học: lên ${best.w}/${best.n}, dự kiến ${fmt(best.E,1)}${best.n<20?' (ít mẫu)':Math.abs(lift(best)-1)<0.35?' (ngang mức nền)':lift(best)>1?' (nhỉnh hơn nền, chưa kiểm chứng)':' (thấp hơn nền, chưa kiểm chứng)'}.`:`Dây mới bắt đầu. Lượt đầu dây trước đây: lên ${c.byL.w}/${c.byL.n}, dự kiến ${fmt(c.byL.E,1)}.`;
+function card(c){const V=verdict(c),Z=c.scan.F.slice(1).filter(o=>o.n>0);
+  const best=Z.filter(o=>/^tốt/.test(o.ket_luan)).sort((a,b)=>b.gap-a.gap)[0];const pData=best?Math.min(0.95,c.pm*best.gap):null;
   return `<div class="cbcard ${V.lv}"><div class="cbv">${V.title}</div>
-   ${c.appRate&&c.appRate!=='–'?`<div class="cbrow"><span>Con kế (app tính theo dây)</span><b>${escH(c.appRate)}</b></div><div class="cbsub">${escH(c.appBy||'')}</div>`:''}<div class="cbrow"><span>Tỷ lệ thẻ chính (bảng)</span><b>${pct(c.pm)}</b></div>
-   <div class="cbsub">+${c.lv}→+${c.lv+1} · ${vtxt(c.v)} vạch (bảng Garena × vạch/5)</div>
-   <div class="cbsub" style="margin:0 0 3px">Khả năng lên ít nhất 1 lần nếu vô liên tiếp:</div><div class="cbbars">${[[1,c.pm],[3,c.p3],[5,c.p5],[10,c.p10]].map(([n,p])=>`<div class="cbbar"><span>${n} kèo</span><i><b style="width:${(p*100).toFixed(1)}%"></b></i><em>${pct(p,0)}</em></div>`).join('')}</div>
-   <ul>${V.why.map(x=>`<li>${escH(x)}</li>`).join('')}<li>${escH(dline)}</li>${c.appRec?`<li>${escH(c.appRec)}</li>`:''}<li>Hôm nay: kèo chính ${c.todayMain.n} (tạch ${c.todayMainFail}) · mồi +${c.lv} lên ${c.todayBait.w}/${c.todayBait.n}.</li></ul></div>`}
-function ctxText(c){const V=verdict(c);return [
-  `Acc: ${c.acc}. Mức đang đập: +${c.lv} → +${c.lv+1}. Vạch thẻ chính: ${vtxt(c.v)} (mỗi kèo ≈ ${pct(c.pm)} theo bảng Garena × vạch/5; 4 vạch ${pct(c.p4)}; full ${pct(c.pFull)}). Vạch mồi: ${c.vBait?vtxt(c.vBait):'không ghi'}.`,
-  `Xác suất lên ít nhất 1 lần: 3 kèo ${pct(c.p3)}, 5 kèo ${pct(c.p5)}, 10 kèo ${pct(c.p10)}.`,
-  `App vừa học ${c.nAll} lượt ở mức này. Dây đang dở: xịt liền ${c.cL} con (${c.cur.map(x=>'+'+x).join(' ')||'vừa lên xong'}); 8 lượt gần nhất: ${c.tailTxt||'chưa có'}.`,
-  ...c.tails.map(t=>`Trước đây sau đuôi ${t.key}: lượt kế lên ${fr(t)}.`),
-  `Trước đây khi dây đã xịt ${c.byL.lab} con: lượt kế lên ${fr(c.byL)}.`,
-  `Lưu ý: các con số theo đuôi dây ở trên là trên dây cũ; khi thử trên dây mới, mọi mẫu đuôi đều không giữ được.`,
-  `Hôm nay (${c.today}): mồi ở mức này ${fr(c.todayBait)}; kèo chính ${fr(c.todayMain)}, tạch ${c.todayMainFail}.`,
-  `Mồi ở mức này từ trước tới giờ: ${fr(c.baitLv)}.`,
-  `Kèo chính (mọi mức): tất cả ${fr(c.mainAll)}; từ 11/11 ${fr(c.mainSince)}; anh tự chọn ${fr(c.mainSelf)}; vô lúc app báo ${fr(c.mainApp)}.`,
-  `Thấy đẹp: ${fr(c.feel)}${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
-  `Lúc app báo "vô được" ở mức này: ${fr(c.appSig)}. App đang hiện: "${c.signal}".`,
-  `Tín hiệu dây của app: ${c.appHead} — ${c.appDet}. Tỷ lệ theo dây: ${c.appRate} (${c.appBy}). ${c.appRec}`,
-  `Kết luận app tính sẵn: ${V.title}. Lý do: ${V.why.join(' ')}`].join('\n')}
-const RULES=`Em là "Lab Bot", trợ lý tư vấn đập thẻ FC Online trong app "Phòng Lab Đập Thẻ" của anh Thi. Xưng "em", gọi "anh", tiếng Việt, ngắn gọn (tối đa khoảng 120 chữ), dùng đúng số liệu bên dưới.
-
-Sự thật đã kiểm trên hơn 1.400 lần ép của anh (không được nói ngược):
-- Mỗi lần ép là một lần rút số độc lập. Dây mồi (đuôi, con cuối, số con xịt, chu kỳ, giờ, acc, công thức truyền miệng, tool dò dây) không báo trước được con nào lên khi thử trên dây mới.
-- Gợi ý "Dây đẹp – vô được" của app không trúng hơn mức bảng.
-- Thứ chắc chắn tăng tỷ lệ là số vạch thẻ chính.
-- Đáng chú ý nhưng chưa chắc: kèo chính anh tự chọn và nút "Thấy đẹp" đang lên cao hơn bảng.
-Khi anh hỏi có nên vô không: mở đầu bằng đúng kết luận app tính sẵn (theo tín hiệu dây của app, ví dụ "Vô được, dây đẹp" hay "Mồi tiếp"), nêu tỷ lệ kèo này và xác suất sau vài kèo, nhắc dây hiện tại so với dây cũ ra sao (nói rõ là không báo trước được), và nhắc chốt trước số kèo tối đa. Không bịa quy luật, không hứa chắc lên, không đưa tỷ lệ một kèo cao hơn bảng. Nếu anh có vẻ muốn gỡ sau khi tạch nhiều thì nhẹ nhàng khuyên nghỉ. Không khuyến khích nạp thêm tiền.`;
+   ${pData!=null?`<div class="cbrow"><span>Tỷ lệ theo dữ liệu của anh</span><b>${pct(pData)}</b></div><div class="cbsub">bảng × ${fmt(best.gap,2)} (sau "${escH(best.ten)}")</div>`:''}
+   <div class="cbrow"><span>Tỷ lệ thẻ chính (bảng)</span><b>${pct(c.pm)}</b></div>
+   <div class="cbsub">+${c.lv}→+${c.lv+1} · ${vtxt(c.v)} vạch</div>
+   <div class="cbsub" style="margin:0 0 3px">Khả năng lên ít nhất 1 lần nếu vô liên tiếp:</div>
+   <div class="cbbars">${[[1,pData??c.pm],[3,atLeast(pData??c.pm,3)],[5,atLeast(pData??c.pm,5)],[10,atLeast(pData??c.pm,10)]].map(([n,p])=>`<div class="cbbar"><span>${n} kèo</span><i><b style="width:${(p*100).toFixed(1)}%"></b></i><em>${pct(p,0)}</em></div>`).join('')}</div>
+   <ul>${V.why.map(x=>`<li>${escH(x)}</li>`).join('')}${Z.slice(0,6).map(o=>`<li>${escH(o.ten)}: ${escH(fs(o))} · ${escH(o.ket_luan)}</li>`).join('')}<li>Hôm nay: kèo chính ${c.todayMain.n} (tạch ${c.todayMainFail}) · mồi +${c.lv} lên ${c.todayBait.w}/${c.todayBait.n}.</li></ul></div>`}
+function ctxText(c){const V=verdict(c),S=c.scan.S;return [
+  `Acc: ${c.acc}. Mức: +${c.lv} → +${c.lv+1}. Thẻ chính ${vtxt(c.v)} vạch: mỗi kèo ${pct(c.pm)} theo bảng (full ${pct(c.pFull)}, 4 vạch ${pct(c.p4)}). Bây giờ ${S.gio}h, ngày ${S.ngay}.`,
+  `Dây đang dở: xịt liền ${S.L} con (${S.h.map(x=>'+'+x).join(' ')||'vừa lên xong'}). 8 lượt gần nhất: ${c.tailTxt||'chưa có'}.`,
+  `Bot đã quét các đặc điểm của lượt sắp tới trên ${c.nAll} lượt ở mức này (len/n, tỷ lệ thật vs bảng, gap = thật/bảng, p_cao = xác suất ngẫu nhiên ra cao vậy, p_thap tương tự, nua_dau/nua_sau = kiểm chứng theo thời gian):`,
+  ...c.scan.F.map(o=>`- ${o.ten}: ${JSON.stringify({n:o.n,len:o.len,ty_le:o.ty_le,bang:o.ty_le_bang,gap:o.gap,p_cao:o.p_cao,p_thap:o.p_thap,nua_dau:o.nua_dau,nua_sau:o.nua_sau,ket_luan:o.ket_luan})}`),
+  `Kèo chính (mọi mức, acc này): tất cả ${fr(c.mainAll)}; anh tự chọn ${fr(c.mainSelf)}.`,
+  `Thấy đẹp: ${fs(c.feelS)} (${c.feelS.ket_luan})${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
+  `Hôm nay: mồi ở mức này ${fr(c.todayBait)}; kèo chính ${fr(c.todayMain)}, tạch ${c.todayMainFail}.`,
+  `Kết luận sơ bộ của bot: ${V.title}. ${V.why.join(' ')}`].join('\n')}
+const RULES=`Em là "Lab Bot", chuyên gia phân tích dữ liệu đập thẻ FC Online của anh Thi, nằm trong app "Phòng Lab Đập Thẻ". Xưng "em", gọi "anh", tiếng Việt.
+Em tư vấn ĐỘC LẬP: không dựa vào tín hiệu "vô được/mồi tiếp" của app, mà tự tính trên toàn bộ dây anh đã nhập.
+Cách làm:
+1. Đọc bảng quét sẵn bên dưới. Khi cần kiểm thêm giả thuyết (đuôi khác, con đầu, số con xịt, khung giờ, ngày, vạch, kèo chính, Thấy đẹp, mọi acc, mức khác) thì gọi công cụ thong_ke (tối đa 3 lần), hoặc day_gan_day để xem dây gần đây.
+2. Một đặc điểm chỉ được coi là lợi thế khi: n ≥ 30, p_cao < 0,05 (hoặc p_thap < 0,05 nếu là bất lợi), và gap lệch cùng chiều ở cả nua_dau lẫn nua_sau. Thiếu một điều kiện thì nói rõ là chưa chứng minh, không dùng để báo vô.
+3. Tỷ lệ một kèo = bảng Garena × vạch/5; chỉ khi có lợi thế đã kiểm chứng mới nhân thêm gap. Lên ít nhất 1 lần trong N kèo = 1 − (1 − p)^N.
+Trả lời (khoảng 150 chữ, gạch đầu dòng ngắn):
+- Dòng đầu: "Kết luận: Nên vô" / "Chưa nên vô" / "Nên nghỉ" / "Không có lợi thế — vô hay chờ như nhau".
+- Tỷ lệ kèo này và xác suất sau 3 và 5 kèo.
+- Bằng chứng chính kèm số (len/n, so với bảng, p).
+- Số kèo tối đa nên vô hôm nay.
+Không bịa số, không hứa chắc lên, không khuyến khích nạp tiền; nếu anh tạch nhiều mà muốn gỡ thì khuyên nghỉ.`;
+const TOOLS=[{name:'thong_ke',description:'Đếm số lần ép khớp điều kiện trên dữ liệu của anh. Trả về n, len, tỷ lệ thật, tỷ lệ bảng, gap, p_cao, p_thap, nua_dau, nua_sau, ket_luan. Bỏ trống trường nào là không lọc trường đó; mặc định acc đang chọn và mức đang đập.',
+  inputSchema:{type:'object',properties:{cap:{type:'integer',description:'mức hiện tại, vd 6 nghĩa +6→+7'},acc:{type:'string',enum:['nay','tat_ca']},loai:{type:'string',enum:['chinh','moi','tat_ca']},vach_tu:{type:'number'},vach_den:{type:'number'},duoi:{type:'string',description:'các con xịt ngay trước lượt, cũ→mới, vd "34" = vừa xịt +3 rồi +4'},con_dau:{type:'integer',description:'con xịt đầu tiên của dây'},so_xit_tu:{type:'integer'},so_xit_den:{type:'integer'},gio_tu:{type:'integer'},gio_den:{type:'integer'},thu:{type:'integer',description:'0=CN..6=T7'},ngay:{type:'string',description:'dd/mm'},tu_ngay:{type:'string'},den_ngay:{type:'string'},thay_dep:{type:'boolean'},bao_vo:{type:'boolean'}}},
+  execute:i=>ENG.stat(ENG.filt(i||{}))},
+ {name:'day_gan_day',description:'Liệt kê các dây gần đây ở một mức (mỗi dây một dòng: các con xịt rồi LÊN; [c]=kèo chính, !=Thấy đẹp).',
+  inputSchema:{type:'object',properties:{cap:{type:'integer'},so_day:{type:'integer'},acc:{type:'string',enum:['nay','tat_ca']}}},
+  execute:i=>ENG.recent((i||{}).so_day,{cap:(i||{}).cap,acc:(i||{}).acc})}];
 // ---- trả lời tự động ----
 const isGo=s=>/vô|kèo|nên|được không|có ổn|chính/.test(s);
 function auto(q){const c=learn(),s=q.toLowerCase();
@@ -2362,12 +2423,12 @@ function auto(q){const c=learn(),s=q.toLowerCase();
   if((mLv||mV||mN)&&!goQ){const L=mLv?Math.max(1,Math.min(MAX_LV-1,+mLv[1])):c.lv,V=mV?(mV[1]?Math.min(5,parseFloat(mV[1].replace(',','.'))):5):c.v,N=mN?+mN[1]:0,p=pOf(L,V);
     return {text:`+${L}→+${L+1} với ${vtxt(V)} vạch: mỗi kèo ${pct(p)}.`+(N?` Vô ${N} kèo: khả năng lên ít nhất 1 lần ${pct(atLeast(p,N))}.`:` Vô 3 kèo ${pct(atLeast(p,3))}, 5 kèo ${pct(atLeast(p,5))}, 10 kèo ${pct(atLeast(p,10))}.`)}}
   if(goQ||/tỷ lệ|tỉ lệ|bao nhiêu|%/.test(s)){const V=verdict(c);
-    const lead=V.lv==='go'?'Dây đang báo vô được, anh chốt trước số kèo tối đa rồi vô.':V.lv==='stop'?'Em khuyên anh dừng ở đây.':'Chưa nên vô kèo chính, anh mồi tiếp rồi hỏi lại em.';
+    const lead=V.lv==='go'?'Có lợi thế đã kiểm chứng, anh chốt trước số kèo tối đa rồi vô.':V.lv==='stop'?'Em khuyên anh chưa vô lúc này.':'Không có lợi thế: vô bây giờ hay chờ đều bằng tỷ lệ bảng. Nếu vô, anh chốt trước số kèo tối đa.';
     return {html:card(c),text:lead}}
   if(/đẹp|cảm giác|feel/.test(s))return {text:feelLine+(c.feel.n>=30?'':' Cần khoảng 30 lần đánh dấu mới kết luận chắc được.')};
   if(/app|gợi ý|báo/.test(s))return {text:`${c.appRec||'Chưa có lần nào đập lúc app báo vô ở mức này.'} Kèo chính vô theo app ${c.mainApp.w}/${c.mainApp.n}; anh tự chọn ${c.mainSelf.w}/${c.mainSelf.n}.`};
   if(/dây|mồi|đuôi|con cuối|học/.test(s)){const t=c.tails.map(t=>`sau đuôi ${t.key}: ${t.w}/${t.n} (dự kiến ${fmt(t.E,1)})`).join('; ');
-    return {text:`Em đã học ${c.nAll} lượt ở +${c.lv}. ${c.appHead?`Tín hiệu dây lúc này: ${c.appHead}${c.appRate?`, con kế app tính ${c.appRate}`:''}. `:''}${c.cL?`Dây đang dở xịt liền ${c.cL} con. Trước đây ${t||'chưa có dây giống vậy'}.`:'Dây vừa lên xong, chưa có đuôi để so.'}`}}
+    return {text:`Em đã học ${c.nAll} lượt ở +${c.lv}. ${c.cL?`Dây đang dở xịt liền ${c.cL} con. Trước đây ${t||'chưa có dây giống vậy'}.`:'Dây vừa lên xong, chưa có đuôi để so.'}`}}
   return {html:card(c),text:'Em gửi anh tình hình kèo lúc này. Anh có thể hỏi thêm: "+5 4 vạch 3 kèo bao nhiêu", "hôm nay nên dừng chưa", "app báo vô trúng không".'}}
 // ---- giao diện ----
 const box=$('#cb-msgs');
@@ -2378,10 +2439,11 @@ function setMode(m){mode=m;const el=$('#cb-mode');el.textContent=m==='ai'?'Claud
 async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').value='';bubble('me',q);
   const A=auto(q);
   if(mode!=='ai'||!sample){if(A.html)bubble('bot',A.html,'cardwrap',true);if(A.text)bubble('bot',A.text);return}
-  busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang xem lại dây…','wait');ctl=new AbortController();$('#cb-fab').classList.add('think');
+  busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang tính trên toàn bộ dây…','wait');ctl=new AbortController();$('#cb-fab').classList.add('think');
   turns.push({role:'user',content:q});let hist=turns.slice(-10);if(hist[0].role==='assistant')hist=hist.slice(1);
-  const lead={role:'user',content:RULES+'\n\nSố liệu app vừa học từ toàn bộ dây:\n'+ctxText(learn())};
-  try{const {text}=await sample([lead,...hist],{cache:false,signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}});
+  const lead={role:'user',content:RULES+'\n\nSố liệu bot vừa tính từ toàn bộ dây:\n'+ctxText(learn())+'\n\nCâu hỏi của anh ở tin cuối.'};
+  try{const run=t=>sample([lead,...hist],Object.assign({signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}},t?{tools:TOOLS}:{cache:false}));
+    let res;try{res=await run(true)}catch(e){if(e&&(e.code==='tools_unavailable'||e.code==='invalid_request')&&!e.text)res=await run(false);else throw e}const {text}=res;
     b.textContent=text;turns.push({role:'assistant',content:text})}
   catch(e){b.classList.remove('wait');turns.pop();const fb=A.text||'';if(A.html&&!(e&&e.code==='cancelled'))bubble('bot',A.html,'cardwrap',true);
     if(e&&e.code==='cancelled')b.textContent=e.text||'(đã dừng)';
