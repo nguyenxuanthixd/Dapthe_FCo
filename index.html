@@ -172,6 +172,7 @@ td input{width:80px;padding:4px 6px;text-align:right}
 .cbchips button{flex:0 0 auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-size:.78rem;cursor:pointer;white-space:nowrap}
 .cbform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.cbform input{flex:1;min-width:0}
 @media (max-width:520px){.cbpanel{right:8px;left:8px;width:auto;bottom:72px;height:calc(100vh - 92px)}.cbfab{right:12px;bottom:12px}.cbfab .cbfl{display:none}.cbfab{padding:4px}}
+.cbfab{touch-action:none;user-select:none}.cbfab.drag{cursor:grabbing;transform:scale(1.06)}.cbhead{cursor:move;touch-action:none}
 @media (prefers-reduced-motion:reduce){.cbfab .cbav,.cbeye{animation:none!important}}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
@@ -347,7 +348,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 19:00</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 19:20</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -787,7 +788,7 @@ details.more[open]>summary{margin-bottom:2px}
 </section>
 
 <!-- ============ TRỢ LÝ TƯ VẤN ============ -->
-<button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel" title="Lab Bot tư vấn"><span class="cbav"></span><span class="cbfl">Hỏi Lab Bot</span></button>
+<button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel" title="Lab Bot tư vấn — kéo để di chuyển, bấm đúp để về góc"><span class="cbav"></span><span class="cbfl">Hỏi Lab Bot</span></button>
 <section id="cb-panel" class="cbpanel" role="dialog" aria-label="Trợ lý tư vấn" hidden>
   <div class="cbhead"><span class="cbav" id="cb-head-av"></span><span class="cbttl"><b>Lab Bot</b><small>Học dây của anh, tư vấn vô kèo</small></span><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Bắt đầu lại">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
   <div class="cbmsgs" id="cb-msgs" aria-live="polite"></div>
@@ -2351,6 +2352,29 @@ $('#cb-chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textCon
 $('#cb-clear').onclick=()=>{turns=[];box.innerHTML='';open(true)};
 setMode('auto');
 if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{if(s){sample=s;setMode('ai')}}).catch(()=>{})}
+// ---- kéo di chuyển: kéo nút robot hoặc thanh tiêu đề; nhớ vị trí trên máy ----
+const fab=$('#cb-fab'),pan=$('#cb-panel'),KEY='fcosim_cbpos';let pos=null,moved=false;
+try{pos=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+function place(){const W=innerWidth,H=innerHeight,fw=fab.offsetWidth||52,fh=fab.offsetHeight||52;
+  if(!pos){['left','top','right','bottom'].forEach(k=>{fab.style[k]='';pan.style[k]=''});return}
+  const x=Math.max(6,Math.min(W-fw-6,pos.x*W-fw/2)),y=Math.max(6,Math.min(H-fh-6,pos.y*H-fh/2));
+  Object.assign(fab.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});
+  const ph=Math.min(600,H-110);
+  if(innerWidth>520){if(x+fw/2>W/2){pan.style.right=Math.max(8,W-x-fw)+'px';pan.style.left='auto'}else{pan.style.left=Math.max(8,x)+'px';pan.style.right='auto'}}
+  else{pan.style.left='8px';pan.style.right='8px'}
+  if(y+fh/2>H/2){pan.style.bottom=Math.max(8,H-y+8)+'px';pan.style.top='auto';pan.style.height=Math.min(ph,y-16)+'px'}
+  else{pan.style.top=(y+fh+8)+'px';pan.style.bottom='auto';pan.style.height=Math.min(ph,H-y-fh-16)+'px'}}
+function drag(el,isFab){el.addEventListener('pointerdown',e=>{if(e.button!==0||(!isFab&&e.target.closest('button')))return;
+  const r=fab.getBoundingClientRect(),ox=e.clientX-(r.left+r.width/2),oy=e.clientY-(r.top+r.height/2),sx=e.clientX,sy=e.clientY;moved=false;
+  const mv=ev=>{if(!moved&&Math.hypot(ev.clientX-sx,ev.clientY-sy)<6)return;moved=true;fab.classList.add('drag');
+    pos={x:(ev.clientX-ox)/innerWidth,y:(ev.clientY-oy)/innerHeight};place()};
+  const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);fab.classList.remove('drag');
+    if(moved)try{localStorage.setItem(KEY,JSON.stringify(pos))}catch(e){}};
+  addEventListener('pointermove',mv);addEventListener('pointerup',up)})}
+drag(fab,true);drag($('#cb-panel .cbhead'),false);
+fab.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
+fab.addEventListener('dblclick',()=>{pos=null;try{localStorage.removeItem(KEY)}catch(e){}place()});
+addEventListener('resize',place);place();
 window.__fcoChatAsk=ask;
 })();
 
