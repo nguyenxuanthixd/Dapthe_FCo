@@ -137,6 +137,21 @@ td input{width:80px;padding:4px 6px;text-align:right}
 .rc{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:22px;padding:0 4px;border-radius:5px;font:700 .7rem var(--f-mono);font-style:normal;background:var(--line);color:var(--ink)}
 .rc.up{background:var(--gold);color:#1b1404}.rc.mn{box-shadow:0 0 0 2px var(--ink) inset}.rc.dn.mn{background:var(--bad);color:#fff}
 .rc sup{position:absolute;top:-7px;right:-3px;font-size:.7rem;color:var(--ok);line-height:1}.rc sub{position:absolute;bottom:-6px;left:50%;margin-left:-3px;font-size:.5rem;color:var(--warn);line-height:1}
+/* ---- Trợ lý tư vấn ---- */
+.cbfab{position:fixed;right:16px;bottom:16px;z-index:50;padding:12px 18px;border:0;border-radius:999px;background:var(--gold);color:#1b1404;font:700 .95rem var(--f-body);box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.cbpanel{position:fixed;right:16px;bottom:72px;z-index:51;width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--card,var(--bg));border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.3);overflow:hidden}
+.cbpanel[hidden]{display:none}
+.cbhead{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.cbhead b{font-family:var(--f-display);font-size:1.05rem}
+.cbmsgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.cbm{max-width:88%;padding:8px 11px;border-radius:12px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;word-wrap:break-word}
+.cbm.me{align-self:flex-end;background:var(--gold);color:#1b1404;border-bottom-right-radius:4px}
+.cbm.bot{align-self:flex-start;background:var(--line);color:var(--ink);border-bottom-left-radius:4px}
+.cbm.wait{opacity:.7;font-style:italic}.cbm.note{font-size:.78rem;opacity:.75}
+.cbchips{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line);scrollbar-width:thin}
+.cbchips button{flex:0 0 auto;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink);font-size:.78rem;cursor:pointer;white-space:nowrap}
+.cbform{display:flex;gap:6px;padding:10px;border-top:1px solid var(--line)}.cbform input{flex:1;min-width:0}
+@media (max-width:520px){.cbpanel{right:8px;left:8px;width:auto;bottom:68px;height:calc(100vh - 90px)}.cbfab{right:12px;bottom:12px}}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
 .simcard.img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -311,7 +326,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 28/11 23:55</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 16:40</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -741,6 +756,15 @@ details.more[open]>summary{margin-bottom:2px}
   </div>
 </div>
 <p class="hint" style="margin-top:14px">Rớt về mấy khi tạch: ở +4, +5, +6 dùng phân bố đo từ dây thật trong app (ví dụ +6 tạch thì về +3 nhiều nhất); các cấp khác chia đều trong khoảng của Bảng tỷ lệ. Mỗi lần đập dùng bộ sinh số ngẫu nhiên của trình duyệt, không liên quan tới game.</p>
+</section>
+
+<!-- ============ TRỢ LÝ TƯ VẤN ============ -->
+<button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel">Tư vấn</button>
+<section id="cb-panel" class="cbpanel" role="dialog" aria-label="Trợ lý tư vấn" hidden>
+  <div class="cbhead"><b>Trợ lý tư vấn</b><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Bắt đầu lại">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
+  <div class="cbmsgs" id="cb-msgs" aria-live="polite"></div>
+  <div class="cbchips" id="cb-chips"><button>Có nên vô kèo chính không?</button><button>Tỷ lệ kèo chính bao nhiêu?</button><button>Dây hiện tại thế nào?</button><button>Cảm giác thấy đẹp trúng bao nhiêu?</button><button>Hôm nay nên dừng chưa?</button></div>
+  <form class="cbform" id="cb-form"><input id="cb-in" type="text" placeholder="Hỏi trợ lý…" autocomplete="off" aria-label="Câu hỏi"><button class="btn small primary" id="cb-send">Gửi</button><button type="button" class="btn small" id="cb-stop" hidden>Dừng</button></form>
 </section>
 
 <!-- ============ PHÂN TÍCH ============ -->
@@ -2159,6 +2183,99 @@ $('#sm-batch').onclick=()=>{$('#sm-bres').innerHTML='<p class="hint">Đang chạ
 window.__fcoSimRender=draw;
 window.FCOSim={attempt,pOf,runMany,dropOf};
 draw();
+})();
+
+/* ---------- Trợ lý tư vấn ----------
+   Trên link Claude (artifact) có quyền hỏi Claude: trả lời bằng Claude, dựa trên số liệu app tính sẵn.
+   Nơi khác (GitHub Pages, file offline): trả lời tự động theo quy tắc, cùng số liệu đó. */
+(function(){
+const TBL=l=>{const T=(rates&&rates[l-1])||DEF_RATES[l-1];return T?(+T[0])/100:0};
+const pOf=(l,v)=>Math.max(0,Math.min(1,TBL(l)*Math.min(5,Math.max(0,v))/5));
+const atLeast=(p,n)=>1-Math.pow(1-p,n);
+let sample=null,mode='auto',turns=[],ctl=null,busy=false;
+// ---- số liệu đưa cho trợ lý ----
+function ctx(){
+  const R=(window.FCOStats?FCOStats.buildRecords():[]).filter(r=>r.acc_id===CUR_ACC);
+  const today=curDayStr(),lv=dLv,v=dVmain,pm=pOf(lv,v);
+  const qOf=r=>pOf(r.cap_hien_tai,r.so_vach!=null?r.so_vach:5);
+  const sum=a=>({n:a.length,w:a.filter(r=>r.ket_qua).length,E:a.reduce((s,r)=>s+qOf(r),0)});
+  const main=R.filter(r=>r.loai==='chinh'),bait=R.filter(r=>r.loai!=='chinh');
+  const dts=r=>{if(r.timestamp==null)return'';const d=new Date(r.timestamp);return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+  const isToday=r=>dts(r)===today;
+  // dây hiện tại: lấy từ toàn bộ dây của mức này (không chỉ dòng cuối)
+  const seqLv=R.filter(r=>r.cap_hien_tai===lv).sort((a,b)=>(a.thu_tu??0)-(b.thu_tu??0));let cL=0;for(let i=seqLv.length-1;i>=0&&!seqLv[i].ket_qua;i--)cL++;
+  const tail=seqLv.slice(-8).map(r=>(r.loai==='chinh'?'[chính] ':'')+(r.ket_qua?'LÊN':'+'+r.ve_cap)).join(' ');
+  let acc='acc này';try{const pl=JSON.parse(LS.get('fcolab_profiles'))||[];acc=(pl.find(p=>p.id===CUR_ACC)||{}).name||acc}catch(e){}
+  return {acc,lv,v,vBait:dVach,pm,cL,tail,today,
+    p3:atLeast(pm,3),p5:atLeast(pm,5),p10:atLeast(pm,10),pFull:pOf(lv,5),
+    baitLv:sum(bait.filter(r=>r.cap_hien_tai===lv)),
+    mainAll:sum(main),mainLv:sum(main.filter(r=>r.cap_hien_tai===lv)),mainSince:sum(main.filter(r=>r.timestamp!=null&&r.timestamp>=new Date(2026,10,11).getTime())),
+    mainSelf:sum(main.filter(r=>!r.bao_vo)),mainApp:sum(main.filter(r=>r.bao_vo)),
+    feel:sum(R.filter(r=>r.thay_dep)),appSig:sum(R.filter(r=>r.bao_vo&&r.cap_hien_tai===lv)),
+    todayBait:sum(bait.filter(r=>isToday(r)&&r.cap_hien_tai===lv)),todayMain:sum(main.filter(isToday)),
+    todayMainFail:main.filter(r=>isToday(r)&&!r.ket_qua).length,
+    feelOn:typeof dFeel!=='undefined'&&dFeel,signal:($('#d-signal')&&$('#d-signal').innerText||'').replace(/\s+/g,' ').trim().slice(0,240)}
+}
+const fr=x=>`${x.w}/${x.n}${x.n?' ('+pct(x.w/x.n)+')':''}, bảng dự kiến ${fmt(x.E,1)}`;
+function ctxText(c){return [
+  `Acc: ${c.acc}. Mức đang đập: +${c.lv} → +${c.lv+1}. Vạch thẻ chính đang chọn: ${vtxt(c.v)} (tỷ lệ mỗi kèo theo bảng Garena × vạch/5 ≈ ${pct(c.pm)}; full 5 vạch ${pct(c.pFull)}). Vạch mồi: ${c.vBait?vtxt(c.vBait):'không ghi'}.`,
+  `Xác suất lên ít nhất 1 lần nếu vô: 3 kèo ${pct(c.p3)}, 5 kèo ${pct(c.p5)}, 10 kèo ${pct(c.p10)}.`,
+  `Dây hiện tại: đã xịt liền ${c.cL} con; 8 lượt gần nhất: ${c.tail||'(chưa có)'}. App đang báo: "${c.signal}".`,
+  `Hôm nay (${c.today}): mồi ở mức này ${fr(c.todayBait)}; kèo chính ${fr(c.todayMain)}, tạch ${c.todayMainFail} kèo.`,
+  `Mồi ở mức này từ trước tới giờ: ${fr(c.baitLv)}.`,
+  `Kèo chính (mọi mức): tất cả ${fr(c.mainAll)}; từ 11/11 (giai đoạn ghi đủ kèo tạch) ${fr(c.mainSince)}; anh tự chọn lúc vô ${fr(c.mainSelf)}; vô lúc app báo ${fr(c.mainApp)}.`,
+  `Nút "Thấy đẹp" (anh tự đánh dấu trước khi đập mồi): ${fr(c.feel)}${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
+  `Lúc app báo "Dây đẹp – vô được" ở mức này: ${fr(c.appSig)}.`].join('\n')}
+const RULES=`Em là trợ lý tư vấn đập thẻ FC Online trong app "Phòng Lab Đập Thẻ" của anh Thi. Xưng "em", gọi "anh", trả lời bằng tiếng Việt, ngắn gọn (tối đa khoảng 120 chữ), đi thẳng vào câu hỏi, dùng số liệu bên dưới.
+
+Sự thật đã kiểm trên hơn 1.400 lần ép của anh (phải tôn trọng, không được nói ngược):
+- Mỗi lần ép là một lần rút số độc lập trên máy chủ. Dây mồi (đuôi, con cuối, số con xịt, chu kỳ, giờ, acc, công thức truyền miệng, tool dò dây) KHÔNG báo trước được con nào lên khi thử trên dây mới.
+- Gợi ý "Dây đẹp – vô được" của app không trúng hơn mức bảng.
+- Thứ duy nhất chắc chắn tăng tỷ lệ là số vạch thẻ chính.
+- Đáng chú ý nhưng chưa chắc: kèo chính anh tự chọn lúc vô và nút "Thấy đẹp" đang lên cao hơn bảng (cần thêm dữ liệu).
+Không bịa quy luật, không hứa chắc lên, không đưa ra "tỷ lệ 85%" cho một kèo. Khi anh hỏi có nên vô không: nêu tỷ lệ kèo theo vạch, tình hình hôm nay (đã tạch mấy kèo; từ 3 kèo chính tạch trong ngày thì khuyên nghỉ), thành tích cảm giác của anh nếu anh đang bấm Thấy đẹp, và nhắc đặt trước số kèo tối đa. Nếu anh có vẻ đang muốn gỡ sau khi tạch nhiều thì nhẹ nhàng khuyên nghỉ. Không khuyến khích nạp thêm tiền.`;
+// ---- trả lời tự động (không có Claude) ----
+function auto(q){const c=ctx(),s=q.toLowerCase();
+  const feelLine=c.feel.n?`Cảm giác "Thấy đẹp" của anh: lên ${c.feel.w}/${c.feel.n}, trong khi bảng dự kiến ${fmt(c.feel.E,1)}.`:'Anh chưa đánh dấu "Thấy đẹp" lần nào.';
+  if(/dừng|nghỉ|hôm nay|gỡ/.test(s))return `Hôm nay anh vô kèo chính ${c.todayMain.n} kèo, tạch ${c.todayMainFail}. Mồi ở +${c.lv} hôm nay lên ${c.todayBait.w}/${c.todayBait.n}. ${c.todayMainFail>=3?'Đã tạch từ 3 kèo chính trong ngày, em khuyên anh nghỉ hôm nay để giữ phôi.':'Chưa tới mức phải dừng, nhưng anh nên chốt trước số kèo tối đa cho hôm nay.'}`;
+  if(/đẹp|cảm giác|feel/.test(s))return feelLine+(c.feel.n>=30?'':` Cần khoảng 30 lần đánh dấu mới kết luận chắc được.`);
+  if(/tỷ lệ|tỉ lệ|%|vạch|bao nhiêu/.test(s))return `+${c.lv}→+${c.lv+1} với ${vtxt(c.v)} vạch: mỗi kèo ≈ ${pct(c.pm)} (full vạch ${pct(c.pFull)}). Vô 3 kèo ≈ ${pct(c.p3)}, 5 kèo ≈ ${pct(c.p5)}, 10 kèo ≈ ${pct(c.p10)} có ít nhất một lần lên.`;
+  if(/dây|mồi|đuôi|con cuối/.test(s))return `Dây hiện tại đã xịt liền ${c.cL} con (gần nhất: ${c.tail||'chưa có'}). Kết quả trên dây của anh cho thấy dây xịt dài hay ngắn, đuôi về mấy đều không làm kèo sau dễ lên hơn. Mồi ở mức này từ trước tới giờ lên ${c.baitLv.w}/${c.baitLv.n}, bảng dự kiến ${fmt(c.baitLv.E,1)}.`;
+  if(/app|gợi ý|báo/.test(s))return `Lúc app báo "vô được" ở +${c.lv}, thực tế lên ${c.appSig.w}/${c.appSig.n} (bảng dự kiến ${fmt(c.appSig.E,1)}). Kèo chính vô theo app: ${c.mainApp.w}/${c.mainApp.n}; anh tự chọn: ${c.mainSelf.w}/${c.mainSelf.n}.`;
+  if(/vô|kèo|nên|được không|chính/.test(s)){const a=[`Kèo chính ${vtxt(c.v)} vạch ở +${c.lv}: ≈ ${pct(c.pm)} mỗi kèo, lúc nào vô cũng như nhau.`];
+    if(c.todayMainFail>=3)a.push(`Hôm nay đã tạch ${c.todayMainFail} kèo chính, em khuyên nghỉ.`);
+    else if(c.feelOn)a.push(`Anh đang bấm Thấy đẹp. ${feelLine}${c.feel.n>=10&&c.feel.w>=2*c.feel.E?' Cảm giác của anh đang trúng hơn hẳn bảng, anh vô được.':' Chưa đủ để dựa hẳn vào cảm giác.'}`);
+    if(c.v<4)a.push(`Đủ phôi thì nâng lên 4 vạch trở lên (${pct(pOf(c.lv,4))}).`);
+    a.push(`Nhớ chốt trước số kèo tối đa, ví dụ 5 kèo ≈ ${pct(c.p5)}.`);return a.join(' ')}
+  return 'Anh có thể hỏi: "có nên vô không", "tỷ lệ 4 vạch bao nhiêu", "dây hiện tại thế nào", "cảm giác thấy đẹp trúng bao nhiêu", "hôm nay nên dừng chưa".'}
+// ---- giao diện ----
+const box=$('#cb-msgs');
+function bubble(role,text,cls){const d=document.createElement('div');d.className='cbm '+role+(cls?' '+cls:'');d.textContent=text;box.appendChild(d);box.scrollTop=box.scrollHeight;return d}
+function setMode(m){mode=m;$('#cb-mode').textContent=m==='ai'?'Claude':'Tự động';$('#cb-mode').title=m==='ai'?'Trả lời bằng Claude, dùng số liệu app tính sẵn':'Trả lời tự động theo số liệu app (mở app qua link Claude để hỏi Claude)'}
+async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').value='';bubble('me',q);
+  if(mode!=='ai'||!sample){bubble('bot',auto(q));return}
+  busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang suy nghĩ…','wait');ctl=new AbortController();
+  turns.push({role:'user',content:q});const hist=turns.slice(-10);
+  const lead={role:'user',content:RULES+'\n\nSố liệu app tính lúc này:\n'+ctxText(ctx())};
+  try{const {text}=await sample([lead,...(hist[0].role==='assistant'?hist.slice(1):hist)],{cache:false,signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}});
+    b.textContent=text;turns.push({role:'assistant',content:text})}
+  catch(e){b.classList.remove('wait');turns.pop();
+    if(e&&e.code==='cancelled'){b.textContent=e.text||'(đã dừng)'}
+    else if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){setMode('auto');sample=null;b.textContent=auto(q);bubble('bot','Không dùng được Claude ở đây, em chuyển sang trả lời tự động.','note')}
+    else if(e&&e.code==='rate_limited'){b.textContent=(e.text?e.text+'\n\n':'')+'Claude đang giới hạn lượt hỏi, anh thử lại sau ít phút. Trả lời tự động: '+auto(q)}
+    else{b.textContent=(e&&e.text?e.text+'\n\n':'')+'Có lỗi khi hỏi Claude. Trả lời tự động: '+auto(q)}}
+  finally{busy=false;$('#cb-send').hidden=false;$('#cb-stop').hidden=true}}
+const open=v=>{$('#cb-panel').hidden=!v;$('#cb-fab').setAttribute('aria-expanded',v?'true':'false');if(v){if(!box.children.length)bubble('bot','Em là trợ lý tư vấn. Anh hỏi gì về kèo, tỷ lệ, dây hay hôm nay nên dừng chưa, em trả lời theo số liệu của chính anh.');$('#cb-in').focus()}};
+$('#cb-fab').onclick=()=>open($('#cb-panel').hidden);$('#cb-close').onclick=()=>open(false);
+$('#cb-panel').addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
+$('#cb-form').onsubmit=e=>{e.preventDefault();ask($('#cb-in').value)};
+$('#cb-stop').onclick=()=>ctl&&ctl.abort();
+$('#cb-chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
+$('#cb-clear').onclick=()=>{turns=[];box.innerHTML='';open(true)};
+setMode('auto');
+// Claude chỉ có khi app mở qua link Claude
+if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{if(s){sample=s;setMode('ai')}}).catch(()=>{})}
+window.__fcoChatAsk=ask;
 })();
 
 document.querySelectorAll('#d-slotmode button').forEach(b=>b.onclick=()=>{dSlotMode=b.dataset.v;store.set('daySlotMode',dSlotMode);renderSlotCtl();renderDay()});
