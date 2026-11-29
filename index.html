@@ -348,7 +348,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 20:15</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 20:30</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -2378,13 +2378,12 @@ function setMode(m){mode=m;const el=$('#cb-mode');el.textContent=m==='ai'?'Claud
 async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').value='';bubble('me',q);
   const A=auto(q);
   if(mode!=='ai'||!sample){if(A.html)bubble('bot',A.html,'cardwrap',true);if(A.text)bubble('bot',A.text);return}
-  if(A.html)bubble('bot',A.html,'cardwrap',true);
   busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang xem lại dây…','wait');ctl=new AbortController();$('#cb-fab').classList.add('think');
   turns.push({role:'user',content:q});let hist=turns.slice(-10);if(hist[0].role==='assistant')hist=hist.slice(1);
   const lead={role:'user',content:RULES+'\n\nSố liệu app vừa học từ toàn bộ dây:\n'+ctxText(learn())};
   try{const {text}=await sample([lead,...hist],{cache:false,signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}});
     b.textContent=text;turns.push({role:'assistant',content:text})}
-  catch(e){b.classList.remove('wait');turns.pop();const fb=A.text||'(đã có bảng ở trên)';
+  catch(e){b.classList.remove('wait');turns.pop();const fb=A.text||'';if(A.html&&!(e&&e.code==='cancelled'))bubble('bot',A.html,'cardwrap',true);
     if(e&&e.code==='cancelled')b.textContent=e.text||'(đã dừng)';
     else if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){setMode('auto');sample=null;b.textContent=fb;bubble('bot','Không dùng được Claude ở đây, em chuyển sang trả lời tự động.','note')}
     else if(e&&e.code==='rate_limited')b.textContent=(e.text?e.text+'\n\n':'')+'Claude đang giới hạn lượt hỏi, anh thử lại sau ít phút. '+fb;
