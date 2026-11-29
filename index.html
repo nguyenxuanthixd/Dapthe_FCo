@@ -348,7 +348,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 19:20</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 19:45</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -2267,26 +2267,31 @@ function learn(){
     feel:sum(R.filter(r=>r.thay_dep)),appSig:sum(R.filter(r=>r.bao_vo&&r.cap_hien_tai===lv)),
     todayBait:sum(bait.filter(r=>isToday(r)&&r.cap_hien_tai===lv)),todayMain:sum(main.filter(isToday)),
     todayMainFail:main.filter(r=>isToday(r)&&!r.ket_qua).length,feelOn:typeof dFeel!=='undefined'&&dFeel,
-    signal:($('#d-signal')&&$('#d-signal').innerText||'').replace(/\s+/g,' ').trim().slice(0,200)}
+    signal:($('#d-signal')&&$('#d-signal').innerText||'').replace(/\s+/g,' ').trim().slice(0,300),
+    appHead:(($('#d-signal b')||{}).textContent||'').trim(),
+    appDet:(()=>{const e=$('#d-signal');if(!e)return'';const t=e.cloneNode(true);const b=t.querySelector('b');if(b)b.remove();const h=t.querySelector('.hint');if(h)h.remove();return t.textContent.replace(/\s+/g,' ').trim()})(),
+    appRate:(($('#d-next')||{}).textContent||'').trim(),
+    appBy:(()=>{const dt=[...document.querySelectorAll('#d-nextkv dt')].find(x=>/Đang dựa theo/.test(x.textContent));return dt&&dt.nextElementSibling?dt.nextElementSibling.textContent.trim():''})(),
+    appRec:(typeof sigRecord==='function'?sigRecord():'').replace(/<[^>]+>/g,'').trim()}
 }
 const lift=x=>x.E>0?x.w/x.E:NaN;
 const fr=x=>`${x.w}/${x.n}${x.n?' ('+pct(x.w/x.n)+')':''}, bảng dự kiến ${fmt(x.E,1)}`;
 // ---- kết luận vô hay không (theo điều kiện thật, không theo dáng dây) ----
-function verdict(c){const why=[];let lv='go';
-  if(c.todayMainFail>=3){lv='stop';why.push(`Hôm nay đã tạch ${c.todayMainFail} kèo chính, nên nghỉ để giữ phôi.`)}
-  else if(c.todayBait.n>=30&&c.todayBait.E>=4&&c.todayBait.w<=c.todayBait.E*0.35){lv='think';why.push(`Mồi hôm nay lên ${c.todayBait.w}/${c.todayBait.n}, thấp hơn hẳn dự kiến ${fmt(c.todayBait.E,1)}: hôm nay đang "lạnh".`)}
-  if(lv==='go'&&c.cL===0&&c.nAll>0){lv='think';why.push('Vừa lên xong: app giữ quy tắc không vô kèo chính ngay sau một lượt lên, anh mồi thêm vài con rồi hỏi lại em.')}
-  if(c.v<4&&lv==='go'){lv='think';why.push(`Thẻ chính mới ${vtxt(c.v)} vạch. Đủ phôi thì lên 4 vạch (${pct(c.p4)}) hoặc full (${pct(c.pFull)}).`)}
+function verdict(c){const why=[];const H=c.appHead||'';
+  let lv=/vô được/i.test(H)?'go':/dừng/i.test(H)?'stop':H?'think':'think',title=H||'Chưa có dây';
+  if(H)why.push(`Dây của anh: ${H}${c.appDet?' — '+c.appDet:''}`);
+  if(c.todayMainFail>=3){lv='stop';title='Nên nghỉ hôm nay';why.unshift(`Hôm nay đã tạch ${c.todayMainFail} kèo chính, nên nghỉ để giữ phôi.`)}
+  else if(lv==='go'&&c.todayBait.n>=30&&c.todayBait.E>=4&&c.todayBait.w<=c.todayBait.E*0.35){lv='think';why.push(`Mồi hôm nay lên ${c.todayBait.w}/${c.todayBait.n}, thấp hơn hẳn dự kiến ${fmt(c.todayBait.E,1)}: hôm nay đang "lạnh", cân nhắc.`)}
+  if(c.v<4)why.push(`Thẻ chính mới ${vtxt(c.v)} vạch. Lên 4 vạch được ${pct(c.p4)}, full ${pct(c.pFull)}.`);
   if(c.feelOn){const good=c.feel.n>=10&&c.feel.w>=2*c.feel.E;why.push(`Anh đang bấm Thấy đẹp. Cảm giác của anh tới giờ lên ${c.feel.w}/${c.feel.n} (bảng ${fmt(c.feel.E,1)})${good?', đang trúng hơn hẳn bảng.':'.'}`)}
-  if(lv==='go')why.unshift('Đủ điều kiện vô: tỷ lệ kèo này đúng như bảng, lúc nào vô cũng như nhau.');
-  return {lv,title:lv==='stop'?'Nên nghỉ':lv==='think'?'Cân nhắc':'Vô được',why}}
+  return {lv,title,why}}
 function card(c){const V=verdict(c),T=c.tails.length?c.tails[c.tails.length-1]:null,best=c.tails.filter(t=>t.n>=8).pop()||T;
   const dline=best?`Dây giống hiện tại (đuôi ${best.key}) trên ${c.nAll} lượt đã học: lên ${best.w}/${best.n}, dự kiến ${fmt(best.E,1)}${best.n<20?' (ít mẫu)':Math.abs(lift(best)-1)<0.35?' (ngang mức nền)':lift(best)>1?' (nhỉnh hơn nền, chưa kiểm chứng)':' (thấp hơn nền, chưa kiểm chứng)'}.`:`Dây mới bắt đầu. Lượt đầu dây trước đây: lên ${c.byL.w}/${c.byL.n}, dự kiến ${fmt(c.byL.E,1)}.`;
   return `<div class="cbcard ${V.lv}"><div class="cbv">${V.title}</div>
-   <div class="cbrow"><span>Tỷ lệ kèo này</span><b>${pct(c.pm)}</b></div>
+   ${c.appRate&&c.appRate!=='–'?`<div class="cbrow"><span>Con kế (app tính theo dây)</span><b>${escH(c.appRate)}</b></div><div class="cbsub">${escH(c.appBy||'')}</div>`:''}<div class="cbrow"><span>Tỷ lệ thẻ chính (bảng)</span><b>${pct(c.pm)}</b></div>
    <div class="cbsub">+${c.lv}→+${c.lv+1} · ${vtxt(c.v)} vạch (bảng Garena × vạch/5)</div>
    <div class="cbsub" style="margin:0 0 3px">Khả năng lên ít nhất 1 lần nếu vô liên tiếp:</div><div class="cbbars">${[[1,c.pm],[3,c.p3],[5,c.p5],[10,c.p10]].map(([n,p])=>`<div class="cbbar"><span>${n} kèo</span><i><b style="width:${(p*100).toFixed(1)}%"></b></i><em>${pct(p,0)}</em></div>`).join('')}</div>
-   <ul>${V.why.map(x=>`<li>${escH(x)}</li>`).join('')}<li>${escH(dline)}</li><li>Hôm nay: kèo chính ${c.todayMain.n} (tạch ${c.todayMainFail}) · mồi +${c.lv} lên ${c.todayBait.w}/${c.todayBait.n}.</li></ul></div>`}
+   <ul>${V.why.map(x=>`<li>${escH(x)}</li>`).join('')}<li>${escH(dline)}</li>${c.appRec?`<li>${escH(c.appRec)}</li>`:''}<li>Hôm nay: kèo chính ${c.todayMain.n} (tạch ${c.todayMainFail}) · mồi +${c.lv} lên ${c.todayBait.w}/${c.todayBait.n}.</li></ul></div>`}
 function ctxText(c){const V=verdict(c);return [
   `Acc: ${c.acc}. Mức đang đập: +${c.lv} → +${c.lv+1}. Vạch thẻ chính: ${vtxt(c.v)} (mỗi kèo ≈ ${pct(c.pm)} theo bảng Garena × vạch/5; 4 vạch ${pct(c.p4)}; full ${pct(c.pFull)}). Vạch mồi: ${c.vBait?vtxt(c.vBait):'không ghi'}.`,
   `Xác suất lên ít nhất 1 lần: 3 kèo ${pct(c.p3)}, 5 kèo ${pct(c.p5)}, 10 kèo ${pct(c.p10)}.`,
@@ -2299,6 +2304,7 @@ function ctxText(c){const V=verdict(c);return [
   `Kèo chính (mọi mức): tất cả ${fr(c.mainAll)}; từ 11/11 ${fr(c.mainSince)}; anh tự chọn ${fr(c.mainSelf)}; vô lúc app báo ${fr(c.mainApp)}.`,
   `Thấy đẹp: ${fr(c.feel)}${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
   `Lúc app báo "vô được" ở mức này: ${fr(c.appSig)}. App đang hiện: "${c.signal}".`,
+  `Tín hiệu dây của app: ${c.appHead} — ${c.appDet}. Tỷ lệ theo dây: ${c.appRate} (${c.appBy}). ${c.appRec}`,
   `Kết luận app tính sẵn: ${V.title}. Lý do: ${V.why.join(' ')}`].join('\n')}
 const RULES=`Em là "Lab Bot", trợ lý tư vấn đập thẻ FC Online trong app "Phòng Lab Đập Thẻ" của anh Thi. Xưng "em", gọi "anh", tiếng Việt, ngắn gọn (tối đa khoảng 120 chữ), dùng đúng số liệu bên dưới.
 
@@ -2307,19 +2313,24 @@ Sự thật đã kiểm trên hơn 1.400 lần ép của anh (không được n�
 - Gợi ý "Dây đẹp – vô được" của app không trúng hơn mức bảng.
 - Thứ chắc chắn tăng tỷ lệ là số vạch thẻ chính.
 - Đáng chú ý nhưng chưa chắc: kèo chính anh tự chọn và nút "Thấy đẹp" đang lên cao hơn bảng.
-Khi anh hỏi có nên vô không: mở đầu bằng đúng kết luận app tính sẵn ("Vô được", "Cân nhắc" hoặc "Nên nghỉ"), nêu tỷ lệ kèo này và xác suất sau vài kèo, nhắc dây hiện tại so với dây cũ ra sao (nói rõ là không báo trước được), và nhắc chốt trước số kèo tối đa. Không bịa quy luật, không hứa chắc lên, không đưa tỷ lệ một kèo cao hơn bảng. Nếu anh có vẻ muốn gỡ sau khi tạch nhiều thì nhẹ nhàng khuyên nghỉ. Không khuyến khích nạp thêm tiền.`;
+Khi anh hỏi có nên vô không: mở đầu bằng đúng kết luận app tính sẵn (theo tín hiệu dây của app, ví dụ "Vô được, dây đẹp" hay "Mồi tiếp"), nêu tỷ lệ kèo này và xác suất sau vài kèo, nhắc dây hiện tại so với dây cũ ra sao (nói rõ là không báo trước được), và nhắc chốt trước số kèo tối đa. Không bịa quy luật, không hứa chắc lên, không đưa tỷ lệ một kèo cao hơn bảng. Nếu anh có vẻ muốn gỡ sau khi tạch nhiều thì nhẹ nhàng khuyên nghỉ. Không khuyến khích nạp thêm tiền.`;
 // ---- trả lời tự động ----
 const isGo=s=>/vô|kèo|nên|được không|có ổn|chính/.test(s);
 function auto(q){const c=learn(),s=q.toLowerCase();
   const feelLine=c.feel.n?`Cảm giác "Thấy đẹp" của anh: lên ${c.feel.w}/${c.feel.n}, bảng dự kiến ${fmt(c.feel.E,1)}.`:'Anh chưa đánh dấu "Thấy đẹp" lần nào.';
-  if(/dừng|nghỉ|hôm nay|gỡ/.test(s))return {text:`Hôm nay anh vô kèo chính ${c.todayMain.n} kèo, tạch ${c.todayMainFail}. Mồi ở +${c.lv} hôm nay lên ${c.todayBait.w}/${c.todayBait.n}. ${c.todayMainFail>=3?'Đã tạch từ 3 kèo chính trong ngày, em khuyên anh nghỉ hôm nay.':'Chưa tới mức phải dừng, anh nhớ chốt trước số kèo tối đa cho hôm nay.'}`};
+  const mLv=s.match(/\+\s*(\d{1,2})/),mV=s.match(/(\d(?:[.,]5)?)\s*vạch|full/),mN=s.match(/(\d{1,2})\s*kèo/);
+  const goQ=/(có )?nên vô|vô (được|đc|dc|luôn|chưa|không|ko|k\b)|vô kèo|đập chính|kèo chính|được không|ổn không|ok không/.test(s);
+  if(/dừng|nghỉ|gỡ/.test(s)&&!goQ)return {text:`Hôm nay anh vô kèo chính ${c.todayMain.n} kèo, tạch ${c.todayMainFail}. Mồi ở +${c.lv} hôm nay lên ${c.todayBait.w}/${c.todayBait.n}. ${c.todayMainFail>=3?'Đã tạch từ 3 kèo chính trong ngày, em khuyên anh nghỉ hôm nay.':'Chưa tới mức phải dừng, anh nhớ chốt trước số kèo tối đa cho hôm nay.'}`};
+  if((mLv||mV||mN)&&!goQ){const L=mLv?Math.max(1,Math.min(MAX_LV-1,+mLv[1])):c.lv,V=mV?(mV[1]?Math.min(5,parseFloat(mV[1].replace(',','.'))):5):c.v,N=mN?+mN[1]:0,p=pOf(L,V);
+    return {text:`+${L}→+${L+1} với ${vtxt(V)} vạch: mỗi kèo ${pct(p)}.`+(N?` Vô ${N} kèo: khả năng lên ít nhất 1 lần ${pct(atLeast(p,N))}.`:` Vô 3 kèo ${pct(atLeast(p,3))}, 5 kèo ${pct(atLeast(p,5))}, 10 kèo ${pct(atLeast(p,10))}.`)}}
+  if(goQ||/tỷ lệ|tỉ lệ|bao nhiêu|%/.test(s)){const V=verdict(c);
+    const lead=V.lv==='go'?'Dây đang báo vô được, anh chốt trước số kèo tối đa rồi vô.':V.lv==='stop'?'Em khuyên anh dừng ở đây.':'Chưa nên vô kèo chính, anh mồi tiếp rồi hỏi lại em.';
+    return {html:card(c),text:lead}}
   if(/đẹp|cảm giác|feel/.test(s))return {text:feelLine+(c.feel.n>=30?'':' Cần khoảng 30 lần đánh dấu mới kết luận chắc được.')};
+  if(/app|gợi ý|báo/.test(s))return {text:`${c.appRec||'Chưa có lần nào đập lúc app báo vô ở mức này.'} Kèo chính vô theo app ${c.mainApp.w}/${c.mainApp.n}; anh tự chọn ${c.mainSelf.w}/${c.mainSelf.n}.`};
   if(/dây|mồi|đuôi|con cuối|học/.test(s)){const t=c.tails.map(t=>`sau đuôi ${t.key}: ${t.w}/${t.n} (dự kiến ${fmt(t.E,1)})`).join('; ');
-    return {text:`Em đã học ${c.nAll} lượt ở +${c.lv}. ${c.cL?`Dây đang dở xịt liền ${c.cL} con. Trước đây ${t||'chưa có dây giống vậy'}.`:'Dây vừa lên xong, chưa có đuôi để so.'} Các mẫu đuôi kiểu này khi thử trên dây mới đều không giữ được, nên em không dựa vào chúng để báo vô.`}}
-  if(/app|gợi ý|báo/.test(s))return {text:`Lúc app báo "vô được" ở +${c.lv}: lên ${c.appSig.w}/${c.appSig.n} (bảng dự kiến ${fmt(c.appSig.E,1)}). Kèo chính vô theo app ${c.mainApp.w}/${c.mainApp.n}; anh tự chọn ${c.mainSelf.w}/${c.mainSelf.n}.`};
-  if(/tỷ lệ|tỉ lệ|%|vạch|bao nhiêu/.test(s)&&!isGo(s))return {html:card(c)};
-  if(isGo(s)||/tỷ lệ|tỉ lệ/.test(s))return {html:card(c),text:'Anh chốt trước số kèo tối đa rồi hãy vô nhé.'};
-  return {text:'Anh hỏi em: "có nên vô không", "tỷ lệ kèo này", "dây hiện tại thế nào", "cảm giác thấy đẹp trúng bao nhiêu", "hôm nay nên dừng chưa".'}}
+    return {text:`Em đã học ${c.nAll} lượt ở +${c.lv}. ${c.appHead?`Tín hiệu dây lúc này: ${c.appHead}${c.appRate?`, con kế app tính ${c.appRate}`:''}. `:''}${c.cL?`Dây đang dở xịt liền ${c.cL} con. Trước đây ${t||'chưa có dây giống vậy'}.`:'Dây vừa lên xong, chưa có đuôi để so.'}`}}
+  return {html:card(c),text:'Em gửi anh tình hình kèo lúc này. Anh có thể hỏi thêm: "+5 4 vạch 3 kèo bao nhiêu", "hôm nay nên dừng chưa", "app báo vô trúng không".'}}
 // ---- giao diện ----
 const box=$('#cb-msgs');
 function bubble(role,content,cls,isHtml){const w=document.createElement('div');w.className='cbw '+role;
