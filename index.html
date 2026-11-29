@@ -201,6 +201,7 @@ td input{width:80px;padding:4px 6px;text-align:right}
 @media (max-width:520px){.cbfab .cbav{width:54px;height:54px;margin:-10px -4px -6px -4px}.cbfab{padding:6px}}
 @media (prefers-reduced-motion:reduce){.cbfab .cbav,.cbhead #cb-head-av,.cbpanel{animation:none!important}}
 .cbcard.flat{transform:none;box-shadow:none;background:none;border-top:0;border-right:0;border-bottom:0;padding:2px 0 2px 12px}
+.cbday{align-self:center;font-size:.7rem;color:var(--muted);padding:2px 10px;border-radius:999px;background:var(--line)}.cbm.oldcard{font-size:.8rem;opacity:.85}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
 .simcard.img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -375,7 +376,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:10</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/11 22:30</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -818,7 +819,7 @@ details.more[open]>summary{margin-bottom:2px}
 <!-- ============ TRỢ LÝ TƯ VẤN ============ -->
 <button id="cb-fab" class="cbfab" aria-expanded="false" aria-controls="cb-panel" title="Chuyên Gia tư vấn — kéo để di chuyển, bấm đúp để về góc"><span class="cbav"></span><span class="cbfl">Hỏi Chuyên Gia</span></button>
 <section id="cb-panel" class="cbpanel" role="dialog" aria-label="Trợ lý tư vấn" hidden>
-  <div class="cbhead"><span class="cbav" id="cb-head-av"></span><span class="cbttl"><b>Chuyên Gia</b><small>Học dây của anh, dò tín hiệu lên</small></span><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Bắt đầu lại">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
+  <div class="cbhead"><span class="cbav" id="cb-head-av"></span><span class="cbttl"><b>Chuyên Gia</b><small>Học dây của anh, dò tín hiệu lên</small></span><span class="pill" id="cb-mode">Tự động</span><span style="flex:1"></span><button class="btn small" id="cb-clear" title="Xóa lịch sử chat, bắt đầu lại (bấm 2 lần)">Mới</button><button class="btn small" id="cb-close" aria-label="Đóng">✕</button></div>
   <div class="cbmsgs" id="cb-msgs" aria-live="polite"></div>
   <div class="cbchips" id="cb-chips"><button>Có nên vô kèo chính không?</button><button>Học dây của anh thế nào?</button><button>Tín hiệu nào mạnh nhất?</button><button>Dây hiện tại thế nào?</button><button>Cảm giác thấy đẹp trúng bao nhiêu?</button><button>Hôm nay nên dừng chưa?</button></div>
   <form class="cbform" id="cb-form"><input id="cb-in" type="text" placeholder="Hỏi Chuyên Gia…" autocomplete="off" aria-label="Câu hỏi"><button class="btn small primary" id="cb-send">Gửi</button><button type="button" class="btn small" id="cb-stop" hidden>Dừng</button></form>
@@ -2469,32 +2470,46 @@ function auto(q){const c=learn(),s=q.toLowerCase();
 const box=$('#cb-msgs');
 function bubble(role,content,cls,isHtml){const w=document.createElement('div');w.className='cbw '+role;
   if(role==='bot')w.insertAdjacentHTML('beforeend',`<span class="cbav sm">${AV}</span>`);
-  const d=document.createElement('div');d.className='cbm '+role+(cls?' '+cls:'');if(isHtml)d.innerHTML=content;else d.textContent=content;w.appendChild(d);box.appendChild(w);box.scrollTop=box.scrollHeight;return d}
+  w.dataset.ts=Date.now();const d=document.createElement('div');d.className='cbm '+role+(cls?' '+cls:'');if(isHtml)d.innerHTML=content;else d.textContent=content;w.appendChild(d);box.appendChild(w);box.scrollTop=box.scrollHeight;return d}
+// ---- lịch sử chat: lưu trong dữ liệu app (fcolab_chat), đi theo tài khoản Claude / tài khoản app ----
+const HK='fcolab_chat',HMAX=200;let tierInfo='';
+function saveHist(){const a=[...box.querySelectorAll('.cbw')].map(w=>{const m=w.querySelector('.cbm');if(!m||m.classList.contains('wait'))return null;
+    return {r:w.classList.contains('me')?'me':'bot',t:(m.classList.contains('cardwrap')?m.innerText:m.textContent).trim(),c:m.classList.contains('cardwrap')?1:0,ts:+w.dataset.ts||Date.now()}}).filter(x=>x&&x.t);
+  try{LS.set(HK,JSON.stringify(a.slice(-HMAX)))}catch(e){}if(!MEM&&window.__fcoSync)window.__fcoSync()}
+function loadHist(){let a=[];try{a=JSON.parse(LS.get(HK))||[]}catch(e){}if(!Array.isArray(a))return 0;let lastDay='';
+  a.forEach(x=>{const d=new Date(x.ts||0),day=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0');
+    if(x.ts&&day!==lastDay){lastDay=day;const sep=document.createElement('div');sep.className='cbday';sep.textContent=day;box.appendChild(sep)}
+    const el=bubble(x.r==='me'?'me':'bot',String(x.t||''),x.c?'oldcard':'');el.parentNode.dataset.ts=x.ts||'';
+    if(!x.c)turns.push({role:x.r==='me'?'user':'assistant',content:String(x.t||'')})});
+  turns=turns.slice(-10);return a.length}
 function setMode(m){mode=m;const el=$('#cb-mode');el.textContent=m==='ai'?'Claude':'Tự động';el.title=m==='ai'?'Trả lời bằng Claude, dùng số liệu app tính sẵn':'Trả lời tự động theo số liệu app (mở app qua link Claude để hỏi Claude)'}
 async function ask(q){q=String(q||'').trim();if(!q||busy)return;$('#cb-in').value='';bubble('me',q);
   const A=auto(q);
-  if(mode!=='ai'||!sample){if(A.html)bubble('bot',A.html,'cardwrap',true);if(A.text)bubble('bot',A.text);return}
+  if(mode!=='ai'||!sample){if(A.html)bubble('bot',A.html,'cardwrap',true);if(A.text)bubble('bot',A.text);saveHist();return}
   busy=true;$('#cb-send').hidden=true;$('#cb-stop').hidden=false;const b=bubble('bot','Đang tính trên toàn bộ dây…','wait');ctl=new AbortController();$('#cb-fab').classList.add('think');
   turns.push({role:'user',content:q});let hist=turns.slice(-10);if(hist[0].role==='assistant')hist=hist.slice(1);
   const lead={role:'user',content:RULES+'\n\nSố liệu bot vừa tính từ toàn bộ dây:\n'+ctxText(learn())+'\n\nCâu hỏi của anh ở tin cuối.'};
   try{const run=t=>sample([lead,...hist],Object.assign({signal:ctl.signal,modelTier:'default',onText:({text})=>{b.classList.remove('wait');b.textContent=text;box.scrollTop=box.scrollHeight}},t?{tools:TOOLS}:{cache:false}));
     let res;try{res=await run(true)}catch(e){if(e&&(e.code==='tools_unavailable'||e.code==='invalid_request')&&!e.text)res=await run(false);else throw e}const {text}=res;
-    b.textContent=text;turns.push({role:'assistant',content:text})}
+    b.textContent=text;turns.push({role:'assistant',content:text});
+    tierInfo=((res.modelApplied||'')+(res.modelTierApplied?' (mức '+({default:'mặc định',complex:'cao nhất',quick:'nhanh'}[res.modelTierApplied]||res.modelTierApplied)+')':'')).trim();$('#cb-mode').title='Trả lời bằng Claude'+(tierInfo?': '+tierInfo:'')}
   catch(e){b.classList.remove('wait');turns.pop();const fb=A.text||'';if(A.html&&!(e&&e.code==='cancelled'))bubble('bot',A.html,'cardwrap',true);
     if(e&&e.code==='cancelled')b.textContent=e.text||'(đã dừng)';
     else if(e&&['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'].includes(e.code)){setMode('auto');sample=null;b.textContent=fb;bubble('bot','Không dùng được Claude ở đây, em chuyển sang trả lời tự động.','note')}
     else if(e&&e.code==='rate_limited')b.textContent=(e.text?e.text+'\n\n':'')+'Claude đang giới hạn lượt hỏi, anh thử lại sau ít phút. '+fb;
     else b.textContent=(e&&e.text?e.text+'\n\n':'')+'Có lỗi khi hỏi Claude. '+fb}
-  finally{busy=false;$('#cb-send').hidden=false;$('#cb-stop').hidden=true;$('#cb-fab').classList.remove('think')}}
+  finally{saveHist();busy=false;$('#cb-send').hidden=false;$('#cb-stop').hidden=true;$('#cb-fab').classList.remove('think')}}
 $('#cb-fab .cbav').innerHTML=AV;$('#cb-head-av').innerHTML=AV;
+let histLoaded=false;
 const open=v=>{$('#cb-panel').hidden=!v;$('#cb-fab').setAttribute('aria-expanded',v?'true':'false');$('#cb-fab').classList.toggle('on',v);
-  if(v){if(!box.children.length){const c=learn();bubble('bot',c.nAll?`Chào anh, em là Chuyên Gia. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em dò tín hiệu lên trên dây cho anh.`:`Chào anh, em là Chuyên Gia. Ở đây chưa có dây +${c.lv} nào của ${c.acc}. Nếu dây đang nằm bên GitHub Pages: bên đó vào Quản lý acc → Chuyển dây sang link khác → Sao chép, rồi qua đây dán vào cùng chỗ và bấm Nạp.`)}$('#cb-in').focus()}};
+  if(v){if(!box.children.length&&!histLoaded){histLoaded=true;if(loadHist()){box.scrollTop=box.scrollHeight;$('#cb-in').focus();return}}if(!box.children.length){const c=learn();bubble('bot',c.nAll?`Chào anh, em là Chuyên Gia. Em vừa học ${c.nAll} lượt ở +${c.lv} của ${c.acc}. Anh hỏi "có nên vô không" là em dò tín hiệu lên trên dây cho anh.`:`Chào anh, em là Chuyên Gia. Ở đây chưa có dây +${c.lv} nào của ${c.acc}. Nếu dây đang nằm bên GitHub Pages: bên đó vào Quản lý acc → Chuyển dây sang link khác → Sao chép, rồi qua đây dán vào cùng chỗ và bấm Nạp.`)}$('#cb-in').focus()}};
 $('#cb-fab').onclick=()=>open($('#cb-panel').hidden);$('#cb-close').onclick=()=>open(false);
 $('#cb-panel').addEventListener('keydown',e=>{if(e.key==='Escape')open(false)});
 $('#cb-form').onsubmit=e=>{e.preventDefault();ask($('#cb-in').value)};
 $('#cb-stop').onclick=()=>ctl&&ctl.abort();
 $('#cb-chips').onclick=e=>{const b=e.target.closest('button');if(b)ask(b.textContent)};
-$('#cb-clear').onclick=()=>{turns=[];box.innerHTML='';open(true)};
+{let arm=null;const bt=$('#cb-clear');bt.onclick=()=>{if(!arm){bt.textContent='Xóa lịch sử?';arm=setTimeout(()=>{arm=null;bt.textContent='Mới'},3000);return}
+  clearTimeout(arm);arm=null;bt.textContent='Mới';turns=[];box.innerHTML='';try{LS.del(HK)}catch(e){}if(!MEM&&window.__fcoSync)window.__fcoSync();histLoaded=true;open(true)}}
 setMode('auto');
 if(window.claude&&typeof window.claude.use==='function'){window.claude.use('sample').then(s=>{if(s){sample=s;setMode('ai')}}).catch(()=>{})}
 // ---- kéo di chuyển: kéo nút robot hoặc thanh tiêu đề; nhớ vị trí trên máy ----
