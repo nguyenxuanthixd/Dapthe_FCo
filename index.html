@@ -203,6 +203,7 @@ td input{width:80px;padding:4px 6px;text-align:right}
 @media (prefers-reduced-motion:reduce){.cbfab .cbav,.cbhead #cb-head-av,.cbpanel{animation:none!important}}
 .cbcard.flat{transform:none;box-shadow:none;background:none;border-top:0;border-right:0;border-bottom:0;padding:2px 0 2px 12px}
 .cbday{align-self:center;font-size:.7rem;color:var(--muted);padding:2px 10px;border-radius:999px;background:var(--line)}.cbm.oldcard{font-size:.8rem;opacity:.85}
+.watchbox{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 12px;display:grid;gap:3px}.watchbox.live{border-style:solid;background:color-mix(in srgb,var(--gold) 14%,transparent)}.watchnow{font-weight:700;color:var(--gold)}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
 .simcard.img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -377,7 +378,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 09/12 10:20</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 11/12 15:10</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -519,6 +520,7 @@ details.more[open]>summary{margin-bottom:2px}
     <h2>Dây tiếp theo</h2>
     <div class="signal" id="d-signal"></div>
     <div class="card" style="border-top-color:var(--gold)">
+      <div id="d-watch"></div>
       <h3>Tín hiệu lên lúc này</h3>
       <p class="hint" style="margin:0 0 8px">Chuyên Gia tự quét dây của acc này, độc lập với ô gợi ý ở trên. Tín hiệu chỉ được tính khi gặp từ 30 lần, khó do ngẫu nhiên (p &lt; 0,01, vì quét nhiều tín hiệu cùng lúc) và đúng ở cả nửa dữ liệu cũ lẫn mới.</p>
       <div id="d-sigscan"><p class="hint">Đang quét…</p></div>
@@ -2439,6 +2441,7 @@ function ctxText(c){const V=verdict(c),S=c.scan.S;return [
   `Kèo chính (mọi mức, acc này): ${c.mainAll.w}/${c.mainAll.n}; anh tự chọn ${c.mainSelf.w}/${c.mainSelf.n}.`,
   `Thấy đẹp: ${c.feelS.len}/${c.feelS.n}, gap ${c.feelS.gap} (${c.feelS.ket_luan})${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
   `Hôm nay: mồi ở mức này lên ${c.todayBait.w}/${c.todayBait.n}; kèo chính ${c.todayMain.w}/${c.todayMain.n}, tạch ${c.todayMainFail}.`,
+  `Anh Thi đang theo dõi đuôi 443 ở +6→+7 (cũ 5/7, nghi là may vì tìm sau khi xem dữ liệu); anh chỉ ép kèo phụ khi ra 443 để kiểm chứng. ${(()=>{try{return $('#d-watch').textContent.replace(/\s+/g,' ').trim()}catch(e){return''}})()}`,
   `Kết luận sơ bộ của bot: ${V.title}. ${V.why.join(' ')}`].join('\n')}
 const RULES=`Em là "Chuyên Gia", chuyên phân tích tín hiệu lên trong dữ liệu đập thẻ FC Online của anh Thi (app "Phòng Lab Đập Thẻ"). Xưng "em", gọi "anh", tiếng Việt.
 Anh đã thuộc bảng tỷ lệ: KHÔNG nhắc tỷ lệ phần trăm của bảng, không tính xác suất sau N kèo, không giải thích vạch. Chỉ tập trung: lúc này dây có tín hiệu sắp lên hay không.
@@ -2544,7 +2547,19 @@ drag(fab,true);drag($('#cb-panel .cbhead'),false);
 fab.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true);
 fab.addEventListener('dblclick',()=>{pos=null;try{localStorage.removeItem(KEY)}catch(e){}place()});
 addEventListener('resize',place);place();
-window.__fcoSigRender=()=>{const el=$('#d-sigscan');if(!el)return;try{el.innerHTML=card(learn()).replace('cbcard ','cbcard flat ')}catch(e){el.innerHTML='<p class="hint">Chưa quét được.</p>'}};
+// ---- dây cần theo dõi (anh Thi ghi chú): đếm riêng lần cũ và lần mới kể từ ngày ghi chú ----
+const WATCH=[{lv:6,tail:'443',since:new Date(2026,11,11,15,0).getTime(),old:'5/7 (14/10–04/12)'}];
+function renderWatch(){const el=$('#d-watch');if(!el)return;const {R}=ENG.rows(),S=ENG.state();
+  el.innerHTML=WATCH.map(w=>{const a=R.filter(r=>r.acc_id===CUR_ACC&&r.cap_hien_tai===w.lv&&r._L>=w.tail.length&&r._h.endsWith(w.tail));
+    const nw=a.filter(r=>r.timestamp!=null&&r.timestamp>=w.since),old=a.filter(r=>!(r.timestamp!=null&&r.timestamp>=w.since));
+    const st=x=>({n:x.length,w:x.filter(r=>r.ket_qua).length,E:x.reduce((s,r)=>s+r._q,0)});const o=st(old),n=st(nw);
+    const live=dLv===w.lv&&S.h.join('').endsWith(w.tail);
+    const hist=nw.map(r=>r.ket_qua?'<b style="color:var(--good,#2e9e5b)">LÊN</b>':'+'+r.ve_cap).join(' · ');
+    return `<div class="watchbox${live?' live':''}"><div><b>Theo dõi đuôi ${w.tail.split('').map(x=>'+'+x).join(' ')}</b> ở +${w.lv}→+${w.lv+1} <span class="hint">· ép bằng kèo phụ (phôi mồi)</span></div>
+      ${live?`<div class="watchnow">Dây đang ra ${w.tail}: lượt này ép kèo phụ rồi ghi kết quả.</div>`:''}
+      <div class="hint">Lần cũ: lên ${o.w}/${o.n} · <b>Lần mới từ 11/12: lên ${n.w}/${n.n}</b>${n.n?` (bảng dự kiến ${fmt(n.E,1)})`:''}${hist?` — ${hist}`:''}</div>
+      <div class="hint">${n.n<15?`Cần khoảng 15–20 lần mới; hiện có ${n.n}.`:n.w>=n.n/3?'Lần mới vẫn giữ được mức cao.':'Lần mới đã về gần mức bảng.'}</div></div>`}).join('')}
+window.__fcoSigRender=()=>{try{renderWatch()}catch(e){}const el=$('#d-sigscan');if(!el)return;try{el.innerHTML=card(learn()).replace('cbcard ','cbcard flat ')}catch(e){el.innerHTML='<p class="hint">Chưa quét được.</p>'}};
 let sigT=null;const _rd2=renderDay;renderDay=function(){_rd2();clearTimeout(sigT);sigT=setTimeout(window.__fcoSigRender,120)};window.__fcoSigRender();
 window.__fcoChatAsk=ask;
 })();
