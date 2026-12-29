@@ -216,6 +216,16 @@ td input{width:80px;padding:4px 6px;text-align:right}
 .cbcard.flat{transform:none;box-shadow:none;background:none;border-top:0;border-right:0;border-bottom:0;padding:2px 0 2px 12px}
 .cbday{align-self:center;font-size:.7rem;color:var(--muted);padding:2px 10px;border-radius:999px;background:var(--line)}.cbm.oldcard{font-size:.8rem;opacity:.85}
 .watchbox{border:1px dashed var(--gold);border-radius:10px;padding:8px 10px;margin:0 0 12px;display:grid;gap:3px}.watchbox.live{border-style:solid;background:color-mix(in srgb,var(--gold) 14%,transparent)}.watchnow{font-weight:700;color:var(--gold)}
+/* ---- AI phân tích V2 ---- */
+.v2algo{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.v2algo .seg{flex:1;min-width:220px;gap:0}
+.v2ver{padding:14px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}.v2ver.xanh{border-color:var(--ok)}.v2ver.vang{border-color:var(--warn)}.v2ver.do{border-color:var(--bad)}.v2ver.lam{border-color:var(--navy)}
+.v2ver p{margin:4px 0 0;max-width:70ch}.v2big{font:800 1.7rem/1.1 var(--f-display)}
+.v2nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}.v2nums b{display:block;font:800 1.9rem/1 var(--f-display);font-variant-numeric:tabular-nums}.v2nums span{font-size:.8rem;color:var(--muted)}
+.v2now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:22px}.v2now h3,#tab-v2 .panel h3{margin:0 0 6px;font-family:var(--f-display);font-size:1.05rem}
+.v2t th,.v2t td{white-space:nowrap}.v2t.hy td:first-child,.v2t.hy th:first-child{white-space:normal;min-width:170px;text-align:left}.v2t th:first-child,.v2t td:first-child{text-align:left}.v2t td:first-child{font-family:var(--f-body)}.v2t .fchips{flex-wrap:nowrap}.v2t.hy th:nth-child(2),.v2t.hy td:nth-child(2){text-align:left}#tab-v2 .note{margin:0 0 10px}.v2t tr.now td{box-shadow:inset 0 1px 0 var(--gold),inset 0 -1px 0 var(--gold)}
+.v2st{display:inline-flex;align-items:center;gap:5px;font:600 .74rem var(--f-body);white-space:nowrap}.v2st i{width:9px;height:9px;border-radius:50%;background:transparent;border:2px solid var(--muted);box-sizing:border-box}.v2st.lam i{background:var(--navy);border-color:var(--navy)}.v2st.vang i{background:var(--warn);border-color:var(--warn)}.v2st.xanh i{background:var(--ok);border-color:var(--ok)}.v2st.do i{background:var(--bad);border-color:var(--bad)}
+.v2on{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+@media (max-width:760px){.v2now{grid-template-columns:minmax(0,1fr)}.v2nums{grid-template-columns:minmax(0,1fr);gap:10px}.v2nums div{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center}}
 /* ---- Ảnh cầu thủ ---- */
 .simcard.img{background-size:cover;background-position:center top;box-shadow:0 0 0 3px #d9b45e inset,0 6px 18px rgba(0,0,0,.35)}
 .simcard.img::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 35%,rgba(0,0,0,0) 55%,rgba(0,0,0,.75) 100%)}
@@ -390,7 +400,7 @@ details.more[open]>summary{margin-bottom:2px}
 <div class="viewbar" id="viewbar" hidden><span id="viewbar-t"></span><button class="btn small" id="viewbar-x">Thoát, về tài khoản của tôi</button></div>
 <header>
   <div>
-    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 22/12 21:20</small></h1>
+    <h1>Phòng Lab <span>Đập Thẻ</span> <small style="font-size:.7rem;opacity:.6;letter-spacing:0">bản 29/12 16:00</small></h1>
     <p class="sub">Đập mồi, đếm dây và báo lúc lên thẻ chính.</p>
   </div>
   <div class="hdr-right">
@@ -446,6 +456,7 @@ details.more[open]>summary{margin-bottom:2px}
   <button class="tab" role="tab" data-tab="rate" aria-selected="false">Bảng tỷ lệ</button>
   <button class="tab" role="tab" data-tab="sim" aria-selected="false">Mô phỏng</button>
   <button class="tab" role="tab" data-tab="stat" aria-selected="false">Phân tích</button>
+  <button class="tab" role="tab" data-tab="v2" aria-selected="false">AI phân tích V2</button>
   <button class="tab" role="tab" data-tab="admin" aria-selected="false" id="tab-admin-btn" hidden>Admin</button>
 </nav>
 
@@ -530,7 +541,9 @@ details.more[open]>summary{margin-bottom:2px}
 
   <div class="panel stack">
     <h2>Dây tiếp theo</h2>
+    <div class="v2algo"><span class="lbl">Gợi ý theo</span><div class="seg" id="d-algo" role="group" aria-label="Thuật toán gợi ý"><button type="button" data-v="v1" aria-pressed="true">V1 dây đẹp</button><button type="button" data-v="v2" aria-pressed="false">V2 kiểm chứng</button></div></div>
     <div class="signal" id="d-signal"></div>
+    <div class="signal" id="d-signal2" hidden></div>
     <div class="card" style="border-top-color:var(--gold)">
       <div id="d-watch"></div>
       <h3>Tín hiệu lên lúc này</h3>
@@ -867,6 +880,17 @@ details.more[open]>summary{margin-bottom:2px}
 </details>
 </section>
 
+<!-- ============ AI PHÂN TÍCH V2 ============ -->
+<section id="tab-v2" hidden>
+<div class="panel stack" style="margin-bottom:18px"><h2>AI phân tích V2 <span class="hint" style="text-transform:none;letter-spacing:0">mức <span id="v2-lv"></span></span></h2>
+  <div class="v2ver" id="v2-ver"></div>
+  <p class="hint">V2 không dùng tín hiệu “app báo vô” hay “Thấy đẹp”. Chỉ học từ dây anh nhập, tách từng acc, từng cấp, từng phiên. Đổi acc hoặc mức ở tab Tính dây.</p></div>
+<div class="panel stack" style="margin-bottom:18px"><h2>Lúc này</h2><div id="v2-now"></div></div>
+<div class="panel stack" style="margin-bottom:18px"><h2>Mức cơ sở, V1 và V2: ai đoán sát hơn</h2><div id="v2-cmp"></div></div>
+<div class="panel stack" style="margin-bottom:18px"><h2>Các dấu hiệu đang theo dõi</h2><div id="v2-hyp"></div></div>
+<div class="panel stack"><h2>Chấm điểm ngầm (shadow mode)</h2><div id="v2-shadow"></div></div>
+</section>
+
 <!-- ============ RATES ============ -->
 <section id="tab-rate" hidden>
 <div class="panel" style="max-width:640px">
@@ -908,7 +932,7 @@ const LS={get:k=>{if(MEM)return Object.prototype.hasOwnProperty.call(MEM,k)?MEM[
   set:(k,v)=>{if(MEM){MEM[k]=v;return}try{localStorage.setItem(k,v)}catch(e){}},
   del:k=>{if(MEM){delete MEM[k];return}try{localStorage.removeItem(k)}catch(e){}}};
 const CUR_ACC=(()=>{try{return JSON.parse(LS.get('fcolab_profile'))||'main'}catch(e){return 'main'}})();
-const kk=k=>(PER_ACC.has(k)||/^(patSnap|ruleSnap)_/.test(k))&&CUR_ACC!=='main'?'p_'+CUR_ACC+'_'+k:k;
+const kk=k=>(PER_ACC.has(k)||/^(patSnap|ruleSnap|v2)_/.test(k))&&CUR_ACC!=='main'?'p_'+CUR_ACC+'_'+k:k;
 const store={get(k,d){try{const v=LS.get('fcolab_'+kk(k));return v?JSON.parse(v):d}catch(e){return d}},set(k,v){LS.set('fcolab_'+kk(k),JSON.stringify(v));if(!MEM&&window.__fcoSync)window.__fcoSync()}};
 if(VIEW){$('#viewbar').hidden=false;$('#viewbar-t').textContent=`Admin đang xem giao diện của ${VIEW.email||'tài khoản khác'} (chỉ xem, thao tác không được lưu).`;$('#viewbar-x').onclick=()=>{try{sessionStorage.removeItem('fco_viewas')}catch(e){}location.reload()}}
 const fmt=(x,d=1)=>Number.isFinite(x)?x.toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}):'–';
@@ -944,10 +968,11 @@ function dropText(lv){const r=rates[lv-1];if(!r)return'–';const a=Math.min(r[1
 /* ---------- Tabs ---------- */
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.setAttribute('aria-selected',x===b));
-  ['day','up','rate','admin','stat','sim'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
+  ['day','up','rate','admin','stat','sim','v2'].forEach(t=>$('#tab-'+t).hidden=t!==b.dataset.tab);
   if(b.dataset.tab==='sim'&&window.__fcoSimRender)window.__fcoSimRender();
   if(b.dataset.tab==='admin'&&window.__fcoAdminLoad)window.__fcoAdminLoad();
   if(b.dataset.tab==='stat'&&window.__fcoStatRender)window.__fcoStatRender();
+  if(b.dataset.tab==='v2'&&window.__fcoV2Render)window.__fcoV2Render();
   store.set('tab',b.dataset.tab);
 });
 const lastTab=store.get('tab2','day');store.set('tab2','day'); const tb=document.querySelector(`.tab[data-tab="${lastTab}"]`); if(tb)tb.click();
@@ -1495,7 +1520,7 @@ function renderDay(){renderRead();
    const tr=(g,st)=>`<tr${g.k===hk?' style="outline:2px solid var(--gold)"':''}><td style="text-align:left">${lb(g.k)}</td><td>${g.n}</td><td>${g.w}</td><td>${pct(g.w/Math.max(1,g.n))}</td><td>×${fmt(g.raw,2)}</td><td style="color:${st==='vô'?'var(--ok)':st==='đừng vô'?'var(--bad)':'var(--muted)'};font-weight:${st==='vô'?700:400}">${st}</td></tr>`;
    $('#d-baittab').innerHTML=[tr(S.g0,'đừng vô'),...S.good.map(g=>tr(g,'vô')),...S.near.map(g=>tr(g,'theo dõi'))].join('');
    $('#d-baitsum').innerHTML=`Dây đẹp <b>của acc này</b>: ${S.good.length?'<b>'+S.good.map(g=>lb(g.k)).join(', ')+'</b>':'chưa có'}.${S.firsts&&S.firsts.length?` Khi khớp đuôi đẹp, theo con đầu dây: ${S.firsts.slice().sort((x,y)=>x.k.localeCompare(y.k)).map(g=>`đầu +${(/^r(\d+)$/.exec(g.k)?dLv-(+/^r(\d+)$/.exec(g.k)[1]):g.k)} lên ${g.w}/${g.n}${S.weak.includes(g.k)?' (<b>bỏ qua</b>)':''}`).join(' · ')}.`:''} Một mẫu được tính là dây đẹp khi gặp từ ${PAT_N} lần, lên từ ×${String(PAT_R).replace('.',',')} mức chung và khả năng chỉ là may dưới ${Math.round(PAT_P*100)}%. "Theo dõi" là mẫu đang nhỉnh nhưng chưa đủ chắc. Học trên ${S.n} lần đập, <b>học lại sau mỗi lần có con lên</b> (lần gần nhất: ${new Date(S.t).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}).`;}
-  window.__lastEval={go:sig.className==='signal go',pm:D.pm,by:PK.by,lift,tail:D.last.slice(-3).map(x=>x==='S'?String(dLv+1):x).join('')};
+  window.__lastEval={hit:D.patHit?{k:D.patHit.k,w:D.patHit.w,n:D.patHit.n}:null,go:sig.className==='signal go',pm:D.pm,by:PK.by,lift,tail:D.last.slice(-3).map(x=>x==='S'?String(dLv+1):x).join('')};
   {const L=(store.get('sigLog',[])||[]).filter(r=>r.lv===dLv);
    const tally=A=>{const n=A.length,w=A.filter(r=>r.ok).length,pt=r=>Math.min(0.95,(rates[r.lv-1]?rates[r.lv-1][0]:0)/100*(r.vm||5)/5),pr=A.reduce((a,r)=>a+pt(r),0),va=A.reduce((a,r)=>{const p=pt(r);return a+p*(1-p)},0);return{n,w,pr,sd:Math.sqrt(va)}};
    const T=tally(L);
@@ -1637,11 +1662,12 @@ const SESSION_GAP=2*3600e3;
 function ensureTime(){const now=Date.now(),last=store.get('lastInputAt',0);let st=store.get('sessStart',0);
   if(!st||now-last>=SESSION_GAP)st=now,store.set('sessStart',st);
   store.set('lastInputAt',now);
-  if(store.get('sessMarked',0)===st&&/@\d/.test(dText))return; // phiên này đã ghi giờ ở đầu dây rồi
+  if(store.get('v2_mark_'+dLv,0)===st&&/@\d/.test(dText))return; // cấp này đã ghi giờ của phiên này rồi
   const ln=dText.split('\n').pop();if(/@\d/.test(ln))return;if(/\d/.test(ln.replace(/[vc]\d(?:[.,]\d)?/gi,'')))return;
   const d=new Date(st),p2=n=>String(n).padStart(2,'0');
   const mk='@'+p2(d.getDate())+'/'+p2(d.getMonth()+1)+' '+p2(d.getHours())+':'+p2(d.getMinutes());
-  dText=dText.slice(0,dText.length-ln.length)+mk+'\n'+ln.replace(/^\s+/,'');store.set('sessMarked',st)}
+  store.set('sessMarked',st);store.set('v2_mark_'+dLv,st);if((dText.match(/@\d[^\n]*/g)||[]).pop()===mk)return;
+  dText=dText.slice(0,dText.length-ln.length)+mk+'\n'+ln.replace(/^\s+/,'')}
 function renderSlots(D){
   const by={};D.allAtt.forEach(a=>{if(a.h==null)return;const k=slotOf(a.h);const G=by[k]||(by[k]={n:0,s:0,E:0});G.n++;G.E+=a.e;G.s+=a.r==='S'?1:0});
   const cur=slotOf(new Date().getHours()),ks=Object.keys(by).map(Number).sort((a,b)=>a-b),un=D.allAtt.filter(a=>a.h==null).length;
@@ -1743,7 +1769,7 @@ const FIREBASE_CONFIG={
   const em=e=>ERR[e&&e.code]||('Lỗi: '+((e&&e.code)||e));
   $('#acct-btn').onclick=()=>{$('#acct-panel').hidden=!$('#acct-panel').hidden};
   document.addEventListener('click',e=>{if(!e.target.closest('#acct'))$('#acct-panel').hidden=true});
-  const snapLocal=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('fcolab_'))o[k]=localStorage.getItem(k)}}catch(e){}return o};
+  const snapLocal=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('fcolab_')&&!/v2_pend_/.test(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
   const applyLocal=o=>{try{Object.keys(snapLocal()).forEach(k=>localStorage.removeItem(k));Object.entries(o).forEach(([k,v])=>localStorage.setItem(k,v))}catch(e){}};
   const same=(a,b)=>{const ka=Object.keys(a).sort(),kb=Object.keys(b).sort();return ka.length===kb.length&&ka.every((k,i)=>k===kb[i]&&a[k]===b[k])};
   Promise.all([]).then(()=>libs.reduce((p,s)=>p.then(()=>load(s)),Promise.resolve())).then(()=>{
@@ -1881,9 +1907,9 @@ function buildRecords(){
   const out=[],now=new Date();
   accList().forEach(p=>{const pf=p.id==='main'?'fcolab_':'fcolab_p_'+p.id+'_';let texts={};try{texts=JSON.parse(LS.get(pf+'dayTexts'))||{}}catch(e){}
     if(p.id===CUR_ACC){texts=Object.assign({},texts,dayTexts);texts[dLv]=dText}
-    Object.keys(texts).forEach(ls=>{const lv=+ls,t=texts[ls]||'';if(!(lv>=1)||!t.trim())return;let seq=0;
+    Object.keys(texts).forEach(ls=>{const lv=+ls,t=texts[ls]||'';if(!(lv>=1)||!t.trim())return;let seq=0;let tsm={},tsok=true;try{(JSON.parse(LS.get(pf+'v2_ts_'+lv))||[]).forEach(e=>tsm[e[0]]=e)}catch(e){}
       parseDay(t,lv).sess.forEach((s,li)=>{const ts=tsOf(s.d,s.h,now);let lastUp=-1;s.forEach((r,i)=>{if(r==='S')lastUp=i});
-        s.forEach((r,i)=>{const up=r==='S';out.push({acc_id:p.id,acc_ten:p.name||p.id,timestamp:ts,cap_hien_tai:lv,cap_muc_tieu:lv+1,so_vach:s.v[i]!=null?s.v[i]:null,
+        s.forEach((r,i)=>{const up=r==='S';let e=tsok?tsm[seq]:null;if(e&&e[3]!==(s.m[i]?'c':'')+r){tsok=false;e=null}out.push({ts_giay:e?e[1]*1000:null,session_id:e?e[2]:null,acc_id:p.id,acc_ten:p.name||p.id,timestamp:ts,cap_hien_tai:lv,cap_muc_tieu:lv+1,so_vach:s.v[i]!=null?s.v[i]:null,
           loai:s.m&&s.m[i]?'chinh':'moi',ket_qua:up?1:0,ghi_chu:up&&i===lastUp&&s.nm?s.nm:null,thay_dep:s.f&&s.f[i]?1:0,bao_vo:s.k&&s.k[i]?1:0,ve_cap:up?null:+r,gio:s.h!=null?s.h:null,dong:li+1,thu_tu:seq++})})})})});
   return out}
 // Chuỗi theo thời gian của từng acc × cấp: số lần xịt liên tiếp trước mỗi lần ép (L) và số thứ tự dây
@@ -2056,10 +2082,10 @@ function drawCharts(S){charts.forEach(c=>{try{c.destroy()}catch(e){}});charts=[]
     [S.prev,S.acc,S.slot,S.wd].forEach((G,i)=>mk('stc-g'+i,{type:'bar',data:{labels:G.list.map(a=>a.lab),datasets:[{label:'× kỳ vọng',data:G.list.map(a=>a.E?+(a.O/a.E).toFixed(3):null),backgroundColor:G.list.map(a=>a.n<ST_MIN?line:bait)}]}}));
   }).catch(()=>{document.querySelectorAll('.stchart').forEach(el=>el.innerHTML='<p class="hint">Không tải được thư viện biểu đồ (cần mạng), số liệu ở trên vẫn đầy đủ.</p>')})}
 function exportCSV(){const R=(lastR||buildRecords()).map(normRec),by=annotate(R);
-  const cols=['acc_id','acc_ten','timestamp','cap_hien_tai','cap_muc_tieu','so_vach','loai','ket_qua','ghi_chu','ve_cap','gio','ty_le_hien_thi','so_lan_xit_truoc','day_so','thay_dep','app_bao_vo'];
+  const cols=['acc_id','acc_ten','timestamp','cap_hien_tai','cap_muc_tieu','so_vach','loai','ket_qua','ghi_chu','ve_cap','gio','ty_le_hien_thi','so_lan_xit_truoc','day_so','thay_dep','app_bao_vo','timestamp_giay','session_id'];
   const ts=t=>{if(t==null)return'';const d=new Date(t),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
   const q=v=>{if(v==null)return'';const s=String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-  const lines=[cols.join(',')].concat(Object.values(by).flat().map(r=>[r.acc_id,r.acc_ten,ts(r.timestamp),r.cap_hien_tai,r.cap_muc_tieu,r.so_vach,r.loai,r.ket_qua,r.ghi_chu,r.ve_cap,r.gio,pDisp(r).toFixed(4),r._L,r._day,r.thay_dep?1:0,r.bao_vo?1:0].map(q).join(',')));
+  const lines=[cols.join(',')].concat(Object.values(by).flat().map(r=>[r.acc_id,r.acc_ten,ts(r.timestamp),r.cap_hien_tai,r.cap_muc_tieu,r.so_vach,r.loai,r.ket_qua,r.ghi_chu,r.ve_cap,r.gio,pDisp(r).toFixed(4),r._L,r._day,r.thay_dep?1:0,r.bao_vo?1:0,r.ts_giay?ts(r.ts_giay)+':'+String(new Date(r.ts_giay).getSeconds()).padStart(2,'0'):null,r.session_id||null].map(q).join(',')));
   const blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a'),d=new Date();
   const fn=`fco_du_lieu_ep_${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}.csv`,msg=t=>{$('#st-msg').textContent=t};
   if(window.__fcoDL){window.__fcoDL.save({filename:fn,data:blob}).then(()=>msg(`Đã xuất ${lines.length-1} lần ép.`)).catch(e=>{const c=e&&e.code;
@@ -2288,7 +2314,7 @@ draw();
    Mỗi khóa dữ liệu là một tài liệu riêng trong vùng riêng tư của anh (data/users/<id>); web và desktop dùng chung. */
 (function(){if(MEM||!(window.claude&&typeof window.claude.use==='function'))return;
   const el=$('#cs-st'),st=t=>{el.hidden=false;el.textContent=t};
-  const want=k=>k&&(k.startsWith('fcolab_')||k==='fcosim_saved'||k==='fcosim_players'||k.startsWith('fcosim_cur_'));
+  const want=k=>k&&!/v2_pend_/.test(k)&&(k.startsWith('fcolab_')||k==='fcosim_saved'||k==='fcosim_players'||k.startsWith('fcosim_cur_'));
   const snap=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(want(k))o[k]=localStorage.getItem(k)}}catch(e){}return o};
   const enc=k=>k.replace(/[^A-Za-z0-9_\-.:@]/g,c=>'~'+c.charCodeAt(0).toString(16)+'.'),dec=id=>id.replace(/~([0-9a-f]+)\./g,(m,h)=>String.fromCharCode(parseInt(h,16)));
   const CH=60000,LG=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},LR=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
@@ -2337,6 +2363,273 @@ draw();
     const ks=Object.keys(o).filter(k=>k.startsWith('fcolab_')&&typeof o[k]==='string');if(!ks.length){msg('Mã không có dữ liệu.');return}
     try{Object.keys(snap()).forEach(k=>localStorage.removeItem(k));ks.forEach(k=>localStorage.setItem(k,o[k]))}catch(e){msg('Không lưu được trên trình duyệt này: '+(e&&e.message||e));return}
     if(window.__fcoSyncNow)window.__fcoSyncNow();msg(`Đã nạp ${ks.length} mục, đang tải lại…`);setTimeout(()=>location.reload(),400)};
+})();
+/* ---------- V2: lõi tính toán (FCOV2) ----------
+   Độc lập với V1: không đọc app_bao_vo, thay_dep; không đụng giao diện; không ghi hay sửa dữ liệu gốc.
+   Quy ước phiên: acc × cấp × (session_id nếu có, không thì ngày + giờ ghi ở đầu dây). Dây mới sau mỗi kèo chính hoặc khi đổi vạch mồi.
+   Mọi đặc trưng của một lượt chỉ dùng các lượt TRƯỚC nó; bảng lịch sử chỉ cập nhật khi phiên đã khép. */
+(function(root,make){const M=make();if(typeof module==='object'&&module.exports)module.exports=M;else root.FCOV2=M})(typeof window!=='undefined'?window:this,function(){
+const VER='2.0.0',MIN_N=30,K_LIFT=3,K_BASE=200,MIN_BLOCKS=10,MIN_TRAIN=150,LAMS=[30,100,300,1000,3000],MAXL=5;
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x)),lgt=p=>Math.log(p/(1-p)),sig=z=>1/(1+Math.exp(-z)),PC=p=>clip(p,1e-4,1-1e-4);
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const sd=a=>{if(a.length<2)return 0;const m=mean(a);return Math.sqrt(a.reduce((s,x)=>s+(x-m)*(x-m),0)/a.length)};
+function wilson(k,n,z=1.959964){if(!n)return[0,1];const p=k/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return[Math.max(0,c-h),Math.min(1,c+h)]}
+function pbTail(ps,w){ // P(X>=w), P(X<=w) chính xác của tổng Bernoulli khác xác suất
+  let P=new Float64Array(w+2);P[0]=1;let top=0; // P[w+1] gộp mọi giá trị > w
+  for(const p of ps){for(let i=Math.min(top+1,w+1);i>=0;i--){const stay=i===w+1?P[i]:P[i]*(1-p),up=i>0?P[i-1]*p:0;P[i]=stay+up}top++}
+  let lo=0;for(let i=0;i<=w;i++)lo+=P[i];return{hi:clip(1-lo+P[w],0,1),lo:clip(lo,0,1)}}
+function bhq(ps){const m=ps.length,ix=ps.map((p,i)=>[p,i]).sort((a,b)=>a[0]-b[0]),q=new Array(m);let mn=1;for(let r=m;r>=1;r--){const [p,i]=ix[r-1];mn=Math.min(mn,p*m/r);q[i]=mn}return q}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ===== 1. Phân phiên, phân dây ===== */
+const gOf=r=>r.acc_id+'|'+r.cap_hien_tai;
+function blockKey(r){if(r.session_id)return 's'+r.session_id;if(r.timestamp!=null){const d=new Date(r.timestamp),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}h`}return '?'+(r.gio==null?'':r.gio)}
+function newSeg(){return{n:0,run:[],mem:{},v:null}}
+function newBlock(key,ts,prev){return{key,ts,n:0,w:0,E:0,ys:[],es:[],drops:[],streaks:[],cur:0,seg:newSeg(),segNo:0,prevLift:prev}}
+const tk=(run,L)=>run.length>=L?L+':'+run.slice(-L).join(''):null;
+// Tỷ số lên/kỳ vọng, co dần: đuôi dài kéo về đuôi ngắn hơn, đuôi 1 con kéo về 1. Nhờ vậy đuôi dài ít mẫu không tự thành "đẹp".
+function chain(tab,run,upto=MAXL){let r=1;const out=[];for(let L=1;L<=Math.min(upto,run.length);L++){const c=tab[tk(run,L)];if(c)r=(c.w+K_LIFT*r)/(c.E+K_LIFT);out.push({L,key:run.slice(-L).join(''),n:c?c.n:0,w:c?c.w:0,E:c?c.E:0,lift:r})}return{lift:r,steps:out}}
+const status=(seg,L)=>{const k=tk(seg.run,L);if(!k)return null;const m=seg.mem[k];return !m?'moi':m.w>0?'len':'xit'};
+const FEATS=['duoi2_len','duoi2_xit','duoi2_dau','duoi3_len','duoi3_xit','lichsu','xitlien','xit_sophien','len10','len20','hoi3','phantan5','doihoi','xuhuong','xenke','laplai','phienhen','vitri','phientruoc'];
+const FEAT_LB={duoi2_len:'Đuôi 2 con từng lên trong dây này',duoi2_xit:'Đuôi 2 con mới chỉ toàn xịt',duoi2_dau:'Đuôi 2 con lặp lần đầu sau khi lên',duoi3_len:'Đuôi 3 con từng lên trong dây này',duoi3_xit:'Đuôi 3 con mới chỉ toàn xịt',lichsu:'Đuôi 1–5 con ở các phiên trước (đã co)',xitlien:'Số con đang xịt liền',xit_sophien:'Dây đang dài hay ngắn so với phiên này',len10:'Số lần lên trong 10 lượt gần nhất',len20:'Số lần lên trong 20 lượt gần nhất',hoi3:'Cấp hồi 3 lượt gần nhất so với cả phiên',phantan5:'Độ phân tán cấp hồi 5 lượt',doihoi:'Cấp hồi 3 lượt so với 10 lượt',xuhuong:'Chuỗi hồi tăng / giảm dần',xenke:'Chuỗi hồi xen kẽ',laplai:'Hai con cuối trùng nhau',phienhen:'Phiên này đang lên nhiều / ít hơn mức cơ sở',vitri:'Đã đập bao lâu trong phiên',phientruoc:'Phiên trước hên hay xui'};
+function featOf(B,p0){const S=B.seg,run=S.run,s2=status(S,2),s3=status(S,3),m2=S.mem[tk(run,2)],d=B.drops,d3=d.slice(-3),d5=d.slice(-5),d10=d.slice(-10),n=B.ys.length;
+  const lastN=k=>{const a=B.ys.slice(-k),e=B.es.slice(-k);return a.length?a.reduce((x,y)=>x+y,0)-e.reduce((x,y)=>x+y,0):0};
+  const avg=B.streaks.length?mean(B.streaks):null,r3=run.slice(-3);
+  return{duoi2_len:s2==='len'?1:0,duoi2_xit:s2==='xit'?1:0,duoi2_dau:m2&&m2.w>0&&m2.since===0?1:0,duoi3_len:s3==='len'?1:0,duoi3_xit:s3==='xit'?1:0,lichsu:0,xitlien:Math.log1p(run.length),xit_sophien:avg==null?0:clip((B.cur-avg)/(avg+3),-3,3),
+    len10:lastN(10),len20:lastN(20),hoi3:d.length>=5?mean(d3)-mean(d):0,phantan5:d5.length>=3?sd(d5):0,doihoi:d.length>=6?mean(d3)-mean(d10):0,
+    xuhuong:r3.length===3?(r3[0]<r3[1]&&r3[1]<r3[2]?1:r3[0]>r3[1]&&r3[1]>r3[2]?-1:0):0,xenke:r3.length===3&&r3[0]===r3[2]&&r3[0]!==r3[1]?1:0,laplai:run.length>=2&&run[run.length-1]===run[run.length-2]?1:0,
+    phienhen:Math.log((B.w+2)/(B.E+2)),vitri:Math.log1p(n),phientruoc:Math.log(B.prevLift||1)}}
+// Giả thuyết khai báo sẵn (không thêm bớt theo dữ liệu): mỗi dòng là một câu hỏi có/không trước lượt ép
+const HYP=[
+ ['A','duoi2_len','Đuôi 2 con từng lên trong dây này',r=>r.s2==='len'],['A','duoi2_dau','Đuôi 2 con lặp lần đầu sau khi lên',r=>r.x.duoi2_dau===1],['A','duoi2_xit','Đuôi 2 con mới chỉ toàn xịt',r=>r.s2==='xit'],
+ ['A','duoi3_len','Đuôi 3 con từng lên trong dây này',r=>r.s3==='len'],['A','duoi3_xit','Đuôi 3 con mới chỉ toàn xịt',r=>r.s3==='xit'],['A','duoi45_len','Đuôi 4–5 con từng lên trong dây này',r=>r.s4==='len'||r.s5==='len'],
+ ['A','lichsu_cao','Đuôi hay lên ở các phiên trước (đã co, từ ×1,15)',r=>r.x.lichsu>=Math.log(1.15)],['A','lichsu_thap','Đuôi ít lên ở các phiên trước (đã co, dưới ×0,87)',r=>r.x.lichsu<=-Math.log(1.15)],
+ ['B','xit13','Đã xịt liền 1–3 con',r=>r.runL>=1&&r.runL<=3],['B','xit49','Đã xịt liền 4–9 con',r=>r.runL>=4&&r.runL<=9],['B','xit10','Đã xịt liền từ 10 con',r=>r.runL>=10],['B','nong10','Lên từ 2 lần trong 10 lượt gần nhất',r=>r.n10===10&&r.w10>=2],['B','lanh20','Chưa lên lần nào trong 20 lượt gần nhất',r=>r.n20===20&&r.w20===0],['B','daihon','Dây đang dài hơn trung bình của phiên',r=>r.avg!=null&&r.cur>r.avg],
+ ['C','tang','Ba con hồi tăng dần',r=>r.x.xuhuong===1],['C','giam','Ba con hồi giảm dần',r=>r.x.xuhuong===-1],['C','xenke','Ba con hồi xen kẽ (a-b-a)',r=>r.x.xenke===1],['C','trung','Hai con cuối trùng nhau',r=>r.x.laplai===1],['C','hoisau','Ba lượt gần nhất hồi sâu hơn cả phiên',r=>r.nd>=5&&r.x.hoi3<=-0.5],['C','hoinong','Ba lượt gần nhất hồi nông hơn cả phiên',r=>r.nd>=5&&r.x.hoi3>=0.5],
+ ['D','phien_hen','Phiên này đang hên (từ 15 lượt, từ ×1,3)',r=>r.bn>=15&&r.bw/Math.max(.01,r.bE)>=1.3],['D','phien_xui','Phiên này đang xui (từ 15 lượt, dưới ×0,7)',r=>r.bn>=15&&r.bw/Math.max(.01,r.bE)<=0.7],['D','sau_hen','Phiên trước hên',r=>r.x.phientruoc>=Math.log(1.15)],['D','dau_phien','10 lượt đầu phiên',r=>r.bn<10]
+].map(([nhom,id,ten,f])=>({nhom,id,ten,f}));
+
+/* Duyệt một nhóm acc × cấp theo đúng thứ tự ghi; trả về từng lượt kèm đặc trưng có TRƯỚC lượt đó */
+function walk(recs,rate,next){
+  const rows=[],HT={},BS={},blocks=[];let B=null,prevLift=1;
+  const p0Of=(r,main)=>{const v=r.so_vach!=null?Math.min(5,r.so_vach):5,t=clip(rate(r.cap_hien_tai)*v/5,.0005,.9995),c=BS[(main?'c':'m')+v];return{t,p:c?(c.w+K_BASE*t)/(c.n+K_BASE):t,k:(main?'c':'m')+v}};
+  const close=()=>{if(!B)return;Object.entries(B.tail||{}).forEach(([k,c])=>{const h=HT[k]||(HT[k]={n:0,w:0,E:0});h.n+=c.n;h.w+=c.w;h.E+=c.E});Object.entries(B.bs||{}).forEach(([k,c])=>{const h=BS[k]||(BS[k]={n:0,w:0});h.n+=c.n;h.w+=c.w});if(B.n>=10)prevLift=(B.w+2)/(B.E+2)};
+  const open=(key,ts)=>{close();B=newBlock(key,ts,prevLift);B.tail={};B.bs={};B.i=blocks.length;blocks.push(B)};
+  const describe=(r,main)=>{const P=p0Of(r,main),S=B.seg,x=featOf(B,P.p),c=chain(HT,S.run);x.lichsu=Math.log(c.lift);const a10=B.ys.slice(-10),a20=B.ys.slice(-20),sum=a=>a.reduce((p,q)=>p+q,0);
+    return{blk:B.i,key:B.key,seg:B.segNo,ts:B.ts,ts_giay:r.ts_giay||null,main,v:r.so_vach,p0:P.p,tb:P.t,has:S.n>0,runL:S.run.length,run:S.run.slice(-8),x,s2:status(S,2),s3:status(S,3),s4:status(S,4),s5:status(S,5),n10:a10.length,w10:sum(a10),n20:a20.length,w20:sum(a20),avg:B.streaks.length?mean(B.streaks):null,cur:B.cur,nd:B.drops.length,bn:B.n,bw:B.w,bE:B.E,chain:c.steps}};
+  recs.forEach((r,i)=>{const key=blockKey(r);if(!B||B.key!==key)open(key,r.timestamp);const main=r.loai==='chinh';
+    if(!main){if(B.seg.v!=null&&r.so_vach!==B.seg.v){B.seg=newSeg();B.segNo++}B.seg.v=r.so_vach}
+    const row=describe(r,main);row.i=i;row.y=r.ket_qua;row.drop=r.ve_cap;rows.push(row);
+    // --- từ đây mới dùng kết quả của lượt này ---
+    const bs=B.bs[(main?'c':'m')+(r.so_vach!=null?Math.min(5,r.so_vach):5)]||(B.bs[(main?'c':'m')+(r.so_vach!=null?Math.min(5,r.so_vach):5)]={n:0,w:0});bs.n++;bs.w+=r.ket_qua;
+    if(main){B.seg=newSeg();B.segNo++;return}
+    const S=B.seg;for(let L=1;L<=MAXL;L++){const k=tk(S.run,L);if(!k)break;const m=S.mem[k]||(S.mem[k]={n:0,w:0,since:0});m.n++;if(r.ket_qua){m.w++;m.since=0}else m.since++;const t=B.tail[k]||(B.tail[k]={n:0,w:0,E:0});t.n++;t.w+=r.ket_qua;t.E+=row.p0}
+    S.n++;B.n++;B.w+=r.ket_qua;B.E+=row.p0;B.ys.push(r.ket_qua);B.es.push(row.p0);
+    if(r.ket_qua){S.run=[];B.streaks.push(B.cur);B.cur=0}else{S.run=S.run.concat(r.ve_cap);B.drops.push(r.ve_cap);B.cur++}});
+  let now=null;
+  if(next){if(!B||next.newBlock)open('(phiên mới)',null);const mk=(v,main)=>{const keep=B.seg;if(!main&&keep.v!=null&&v!==keep.v)B.seg=newSeg();const r=describe({cap_hien_tai:next.lv,so_vach:v},main);B.seg=keep;return r};
+    now={moi:mk(next.v,false),chinh:mk(next.vm,true),block:{key:B.key,n:B.n,w:B.w,E:B.E,streaks:B.streaks.slice(),cur:B.cur,drops:B.drops.slice(),segNo:B.segNo},mem:B.seg.mem,run:B.seg.run.slice(),blkNew:!!next.newBlock}}
+  return{rows,blocks:blocks.map(b=>({i:b.i,key:b.key,ts:b.ts,n:b.n,w:b.w,E:b.E})),now}}
+function groups(records){const G={};records.forEach(r=>{if(r.cap_hien_tai==null||r.ket_qua==null||(r.loai!=='moi'&&r.loai!=='chinh'))return;(G[gOf(r)]||(G[gOf(r)]=[])).push(r)});Object.values(G).forEach(a=>a.sort((x,y)=>(x.thu_tu??0)-(y.thu_tu??0)));return G}
+
+/* ===== 2. Mô hình: logistic có phạt L2, học phần LỆCH so với mức cơ sở (offset = logit(p0)) ===== */
+function solve(A,b){const n=b.length;for(let c=0;c<n;c++){let p=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;[A[c],A[p]]=[A[p],A[c]];[b[c],b[p]]=[b[p],b[c]];const d=A[c][c]||1e-12;for(let r=c+1;r<n;r++){const f=A[r][c]/d;if(!f)continue;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c]}}for(let c=n-1;c>=0;c--){for(let k=c+1;k<n;k++)b[c]-=A[c][k]*b[k];b[c]/=A[c][c]||1e-12}return b}
+function fit(rows,lam,wantCov){const d=FEATS.length,mu=new Array(d).fill(0),sg=new Array(d).fill(0),n=rows.length;
+  rows.forEach(r=>FEATS.forEach((f,j)=>mu[j]+=r.x[f]/n));rows.forEach(r=>FEATS.forEach((f,j)=>{const z=r.x[f]-mu[j];sg[j]+=z*z/n}));for(let j=0;j<d;j++)sg[j]=Math.sqrt(sg[j])||0;
+  const X=rows.map(r=>{const v=new Float64Array(d+1);v[0]=1;FEATS.forEach((f,j)=>v[j+1]=sg[j]>1e-9?(r.x[f]-mu[j])/sg[j]:0);return v}),off=rows.map(r=>lgt(PC(r.p0)));
+  let b=new Array(d+1).fill(0);
+  for(let it=0;it<12;it++){const H=Array.from({length:d+1},()=>new Array(d+1).fill(0)),g=new Array(d+1).fill(0);
+    for(let i=0;i<n;i++){const v=X[i];let z=off[i];for(let j=0;j<=d;j++)z+=b[j]*v[j];const p=sig(z),w=p*(1-p),e=rows[i].y-p;for(let j=0;j<=d;j++){g[j]+=e*v[j];const wv=w*v[j];for(let k=j;k<=d;k++)H[j][k]+=wv*v[k]}}
+    for(let j=0;j<=d;j++){const l=j?lam:10;g[j]-=l*b[j];H[j][j]+=l;for(let k=0;k<j;k++)H[j][k]=H[k][j]}
+    const s=solve(H,g);let mx=0;for(let j=0;j<=d;j++){b[j]+=s[j];mx=Math.max(mx,Math.abs(s[j]))}if(mx<1e-6)break}
+  let cov=null;if(wantCov){const H=Array.from({length:d+1},(_,j)=>{const a=new Array(d+1).fill(0);a[j]=j?lam:10;return a});for(let i=0;i<n;i++){const v=X[i];let z=off[i];for(let j=0;j<=d;j++)z+=b[j]*v[j];const p=sig(z),w=p*(1-p);for(let j=0;j<=d;j++)for(let k=0;k<=d;k++)H[j][k]+=w*v[j]*v[k]}
+    cov=Array.from({length:d+1},(_,j)=>{const e=new Array(d+1).fill(0);e[j]=1;return solve(H.map(r=>r.slice()),e)})}
+  return{b,mu,sg,lam,n,cov}}
+function predCI(m,r){const v=[1].concat(FEATS.map((f,j)=>m.sg[j]>1e-9?clip((r.x[f]-m.mu[j])/m.sg[j],-4,4):0));let z=lgt(PC(r.p0)),q=0;for(let j=0;j<v.length;j++){z+=m.b[j]*v[j];for(let k=0;k<v.length;k++)q+=v[j]*v[k]*m.cov[j][k]}const se=Math.sqrt(Math.max(0,q));return[sig(z-1.96*se),sig(z+1.96*se)]}
+function pred(m,r){let z=lgt(PC(r.p0))+m.b[0];FEATS.forEach((f,j)=>{if(m.sg[j]>1e-9)z+=m.b[j+1]*clip((r.x[f]-m.mu[j])/m.sg[j],-4,4)});return sig(z)}
+const llOf=(p,y)=>{p=PC(p);return y?-Math.log(p):-Math.log(1-p)};
+const trainable=r=>!r.main&&r.has;
+function train(rows,wantCov){ // chọn độ phạt bằng 30% phiên CUỐI của chính tập học, rồi học lại trên toàn tập học
+  const T=rows.filter(trainable);if(T.length<MIN_TRAIN)return null;const bs=[...new Set(T.map(r=>r.blk))],cut=bs[Math.max(1,Math.floor(bs.length*.7))],a=T.filter(r=>r.blk<cut),v=T.filter(r=>r.blk>=cut);
+  let best=LAMS[LAMS.length-1],bl=Infinity;if(a.length>=80&&v.length>=30)LAMS.forEach(l=>{const m=fit(a,l),s=mean(v.map(r=>llOf(pred(m,r),r.y)));if(s<bl-1e-9){bl=s;best=l}});
+  return fit(T,best,wantCov)}
+
+/* ===== 3. V1 chạy lại đúng luật "Dây đẹp – vô được" để so (chỉ đọc) ===== */
+function v1Replay(recs,rate,o){o=Object.assign({N:10,R:1.5,P:.15,WN:15,WR:1.3,MIN:20},o||{});
+  const pois=(k,m)=>{if(k<=0)return 1;let p=Math.exp(-m),c=p;for(let i=1;i<k;i++){p*=m/i;c+=p}return Math.max(0,1-c)};
+  const tails=t=>{const a=[];for(const n of[2,3,4])if(t.length>=n)a.push(t.slice(-n).join(','));return a},keys=t=>{const a=tails(t);for(const n of[2,3])if(t.length>=n+1)a.push('F'+t[0]+'|'+t.slice(-n).join(','));return a};
+  const G={},ATT=[];let tw=0,tE=0,good=[],weak=[],tail=[],dong=null,snapDone=false;const out=[];
+  const learn=()=>{const R=tE?tw/tE:1;good=Object.values(G).map(g=>({k:g.k,n:g.n,w:g.w,raw:g.w/Math.max(.01,g.E)/R,p:pois(g.w,g.E*R)})).filter(g=>g.n>=o.N&&g.raw>=o.R&&g.p<o.P).sort((x,y)=>x.p-y.p);
+    const gt=new Set(good.filter(g=>g.k[0]!=='F').map(g=>g.k)),FG={};let t=[];ATT.forEach(a=>{if(a.L0)t=[];if(t.length&&tails(t).some(k=>gt.has(k))){const g=FG[t[0]]||(FG[t[0]]={n:0,w:0,E:0});g.n++;g.w+=a.y;g.E+=a.e}t=a.y?[]:t.concat(a.d)});
+    weak=Object.entries(FG).filter(([k,g])=>g.n>=o.WN&&g.w/Math.max(.01,g.E)/R<o.WR).map(([k])=>k)};
+  const EB={};let eCur=0;const erfc=x=>{const t=1/(1+.5*x);return t*Math.exp(-x*x-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))))};
+  // mốc "dây quá dài" của V1: 10% dây kéo dài tới đó, theo tỷ lệ thật của số vạch nếu đủ 30 lượt
+  const pbNow=v=>{const tr=rate(recs[0]?recs[0].cap_hien_tai:6),vv=Math.min(5,v||5),base=Math.min(.95,tr*vv/5),g=EB[Math.round(vv*2)/2];if(g&&g.n>=30)return Math.min(.95,(g.s+10*base)/(g.n+10));
+    const n=ATT.length;if(n>=50){const vr=Math.max(1e-9,tE*(1-Math.min(.95,tE/n))),z=Math.abs(tw-tE)/Math.sqrt(vr);if(erfc(z/Math.SQRT2)<.1)return Math.min(.95,base*clip(tw/tE,.7,1.5))}return Math.min(.95,base*clip((tw+3)/Math.max(.01,tE-eCur+3),.8,1.2))};
+  const look=v=>{const cL=tail.length,pb=clip(pbNow(v),.001,.95),Lmax=Math.ceil(Math.log(.1)/Math.log(1-pb));
+    if(cL===0||cL>=Lmax||ATT.length<o.MIN)return{go:false,hit:null};const ck=keys(tail),c=cL>2?good.find(g=>g.k[0]==='F'&&ck.includes(g.k)):null,t=cL>1?good.find(g=>g.k[0]!=='F'&&ck.includes(g.k)):null;
+    const hit=c||(t&&!c&&weak.includes(String(tail[0]))?null:t)||null;return{go:!!hit,hit}};
+  let started=false;
+  recs.forEach(r=>{if(r.dong!==dong){dong=r.dong;tail=[];eCur=0}if(!started){learn();started=true}
+    out.push(look(r.so_vach));const e=rate(r.cap_hien_tai)*Math.min(5,r.so_vach!=null?r.so_vach:5)/5,y=r.ket_qua;
+    keys(tail).forEach(k=>{const g=G[k]||(G[k]={k,n:0,w:0,E:0});g.n++;g.w+=y;g.E+=e});ATT.push({L0:tail.length===0,y,e,d:r.ve_cap});tw+=y;tE+=e;{const k=Math.round(Math.min(5,r.so_vach!=null?r.so_vach:5)*2)/2,g=EB[k]||(EB[k]={n:0,s:0});g.n++;g.s+=y}
+    if(y){tail=[];eCur=0;learn()}else{tail=tail.concat(r.ve_cap);eCur+=e}});
+  if(o.next){if(o.next.newLine)tail=[];out.next=look(o.next.v)}return out}
+
+/* ===== 4. Đánh giá ===== */
+function auc(ps,ys){const n1=ys.reduce((a,b)=>a+b,0),n0=ys.length-n1;if(!n1||!n0)return NaN;const ix=ps.map((p,i)=>i).sort((a,b)=>ps[a]-ps[b]);let s=0;for(let i=0;i<ix.length;){let j=i;while(j<ix.length&&ps[ix[j]]===ps[ix[i]])j++;const rk=(i+j+1)/2;for(let k=i;k<j;k++)if(ys[ix[k]])s+=rk;i=j}return(s-n1*(n1+1)/2)/(n1*n0)}
+function score(rows,f){const ps=rows.map(f),ys=rows.map(r=>r.y),n=rows.length;if(!n)return null;const w=ys.reduce((a,b)=>a+b,0);
+  const ix=ps.map((p,i)=>i).sort((a,b)=>ps[a]-ps[b]),bins=[],Q=5;for(let q=0;q<Q;q++){const s=ix.slice(Math.floor(n*q/Q),Math.floor(n*(q+1)/Q));if(s.length)bins.push({n:s.length,p:mean(s.map(i=>ps[i])),y:mean(s.map(i=>ys[i]))})}
+  return{n,w,rate:w/n,pbar:mean(ps),auc:auc(ps,ys),brier:mean(ps.map((p,i)=>(p-ys[i])**2)),ll:mean(ps.map((p,i)=>llOf(p,ys[i]))),bins,ece:bins.reduce((a,b)=>a+b.n/n*Math.abs(b.p-b.y),0)}}
+function boot(rows,fa,fb,reps=1000,seed=7){ // bootstrap theo PHIÊN: mức giảm log loss của A so với B
+  const by={};rows.forEach(r=>{const g=by[r.blk]||(by[r.blk]={n:0,d:0});g.n++;g.d+=llOf(fb(r),r.y)-llOf(fa(r),r.y)});const K=Object.values(by),R=rng(seed),v=[];if(K.length<3)return null;
+  for(let i=0;i<reps;i++){let n=0,d=0;for(let j=0;j<K.length;j++){const k=K[Math.floor(R()*K.length)];n+=k.n;d+=k.d}v.push(d/n)}v.sort((a,b)=>a-b);const N=rows.length,D=K.reduce((a,k)=>a+k.d,0);
+  return{d:D/N,lo:v[Math.floor(reps*.025)],hi:v[Math.floor(reps*.975)],win:K.filter(k=>k.d>0).length,blocks:K.length}}
+function bootAuc(rows,f,reps=300,seed=9){const by={};rows.forEach(r=>(by[r.blk]||(by[r.blk]=[])).push(r));const K=Object.values(by),R=rng(seed),v=[];if(K.length<3)return null;for(let i=0;i<reps;i++){const s=[];for(let j=0;j<K.length;j++)s.push(...K[Math.floor(R()*K.length)]);const a=auc(s.map(f),s.map(r=>r.y));if(Number.isFinite(a))v.push(a)}v.sort((a,b)=>a-b);return[v[Math.floor(v.length*.025)],v[Math.floor(v.length*.975)]]}
+/* Cuốn chiếu: học các phiên trước, đoán trọn phiên kế; không bao giờ dùng kết quả của phiên đang đoán để chỉnh mô hình */
+function walkForward(recs,rate,o){o=Object.assign({minBlocks:MIN_BLOCKS,reps:1000},o||{});const W=walk(recs,rate),V1=v1Replay(recs,rate),out=[],lams=[];
+  for(let k=o.minBlocks;k<W.blocks.length;k++){const tr=W.rows.filter(r=>r.blk<k),m=train(tr);W.rows.forEach(r=>{if(r.blk!==k||!r.has)return;const g=V1[r.i];out.push(Object.assign({},r,{pB:r.p0,pV2:m?pred(m,r):r.p0,pV1:g.go?clip(g.hit.w/g.hit.n,.001,.95):r.p0,v1go:g.go,hoc:tr.filter(trainable).length}))});if(m)lams.push(m.lam)}
+  const pack=rows=>rows.length?{base:score(rows,r=>r.pB),v1:score(rows,r=>r.pV1),v2:score(rows,r=>r.pV2),d2:boot(rows,r=>r.pV2,r=>r.pB,o.reps),d1:boot(rows,r=>r.pV1,r=>r.pB,o.reps),aucCI:bootAuc(rows,r=>r.pV2)}:null;
+  const bait=out.filter(r=>!r.main),main=out.filter(r=>r.main);
+  const grp=(rows,f)=>{const g={};rows.forEach(r=>{const k=f(r);(g[k]||(g[k]=[])).push(r)});return Object.entries(g).map(([k,a])=>({k,n:a.length,w:a.reduce((s,r)=>s+r.y,0),E:a.reduce((s,r)=>s+r.pB,0),d2:a.reduce((s,r)=>s+llOf(r.pB,r.y)-llOf(r.pV2,r.y),0),d1:a.reduce((s,r)=>s+llOf(r.pB,r.y)-llOf(r.pV1,r.y),0)}))};
+  const top=(()=>{const n=Math.round(bait.length*.2);if(n<10)return null;const s=bait.slice().sort((a,b)=>b.pV2/b.pB-a.pV2/a.pB).slice(0,n);return{n,w:s.reduce((a,r)=>a+r.y,0),E:s.reduce((a,r)=>a+r.pB,0)}})();
+  const go=(()=>{const s=bait.filter(r=>r.v1go);return{n:s.length,w:s.reduce((a,r)=>a+r.y,0),E:s.reduce((a,r)=>a+r.pB,0),claim:mean(s.map(r=>r.pV1))}})();
+  const moN=ts=>{if(ts==null)return'không rõ';const d=new Date(ts);return `${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+  const res={ver:VER,rows:out,bait:pack(bait),main:pack(main),byBlock:grp(bait,r=>String(r.blk).padStart(4,'0')+'|'+r.key),byMonth:grp(bait,r=>moN(r.ts)),top,go,lams,blocks:W.blocks.length,from:o.minBlocks};
+  res.verdict=verdict(res);return res}
+function verdict(R){const b=R.bait;if(!b||b.v2.n<200||!b.d2)return{st:'trang',ok:false,ten:'Chưa đủ dữ liệu',ly:`Cần ít nhất ${MIN_BLOCKS+3} phiên và 200 lượt kiểm chứng ở mức này.`};
+  const ok=b.d2.lo>0&&b.aucCI&&b.aucCI[0]>.5&&b.d2.win/b.d2.blocks>=.6;
+  if(ok)return{st:'xanh',ok:true,ten:'Đã vượt mức cơ sở ổn định',ly:'V2 đoán tốt hơn mức cơ sở trên các phiên chưa từng học, khoảng tin cậy không chứa 0.'};
+  const near=b.d2.d>0&&b.v2.auc>.53;return{st:near?'vang':'lam',ok:false,ten:'KHÔNG ĐỦ BẰNG CHỨNG',ly:near?'V2 nhỉnh hơn mức cơ sở nhưng khoảng tin cậy còn chứa 0, có thể do may.':'Trên các phiên chưa từng học, V2 không đoán tốt hơn mức cơ sở.'}}
+/* ===== 5. Chấm từng giả thuyết ===== */
+function hypotheses(recs,rate){const W=walk(recs,rate),T=W.rows.filter(trainable),B=W.blocks.length;
+  const H=HYP.map(h=>{const S=T.filter(h.f),n=S.length,w=S.reduce((a,r)=>a+r.y,0),E=S.reduce((a,r)=>a+r.p0,0),t=pbTail(S.map(r=>r.p0),w),up=w>=E,p=Math.min(1,2*Math.min(t.hi,t.lo));
+    const part=a=>{const n=a.length,w=a.reduce((x,r)=>x+r.y,0),E=a.reduce((x,r)=>x+r.p0,0);return{n,w,E,lift:E>0?w/E:NaN}};
+    const byB=[];for(let k=0;k<B;k++)byB.push(part(S.filter(r=>r.blk===k)));
+    // ngoài mẫu: hướng chỉ lấy từ các phiên trước, rồi chấm trên phiên kế
+    let cn=0,cw=0,cE=0,cV=0,peak=null;const oos={up:{n:0,w:0,E:0,ps:[]},dn:{n:0,w:0,E:0,ps:[]}};
+    const varB=[];for(let k=0;k<B;k++)varB.push(S.filter(r=>r.blk===k).reduce((x,r)=>x+r.p0*(1-r.p0),0));
+    for(let k=0;k<B;k++){if(cn>=MIN_N){const l=(cw+K_LIFT)/(cE+K_LIFT),z=(cw-cE)/Math.sqrt(cV||1);if(Math.abs(z)>=1.96&&(!peak||Math.abs(z)>Math.abs(peak.z)))peak={blk:k,z,n:cn,w:cw,E:cE};const d=l>=1.1?oos.up:l<=.91?oos.dn:null;if(d){d.n+=byB[k].n;d.w+=byB[k].w;d.E+=byB[k].E;S.forEach(r=>{if(r.blk===k)d.ps.push(r.p0)})}}cn+=byB[k].n;cw+=byB[k].w;cE+=byB[k].E;cV+=varB[k]}
+    const m=Math.floor(n/2),h1=part(S.slice(0,m)),h2=part(S.slice(m)),l3=part(S.slice(Math.floor(n*2/3)));const O=up?oos.up:oos.dn,ot=O.n?pbTail(O.ps,O.w):null;
+    return{id:h.id,nhom:h.nhom,ten:h.ten,n,w,E,lift:E>0?w/E:NaN,adj:(w+K_LIFT)/(E+K_LIFT),base:n?E/n:NaN,rate:n?w/n:NaN,ci:wilson(w,n),p,up,h1,h2,l3,peak,oos:{n:O.n,w:O.w,E:O.E,p:ot?(up?ot.hi:ot.lo):1}}});
+  const q=bhq(H.map(h=>h.n>=MIN_N?h.p:1));H.forEach((h,i)=>{h.q=q[i];const s=x=>h.up?x.lift>1.1:x.lift<.91;
+    const zEnd=(h.w-h.E)/Math.sqrt(Math.max(1e-9,h.E*(1-h.base||1))),gone=h.peak&&h.n>=MIN_N&&(Math.sign(h.peak.z)!==Math.sign(zEnd)||Math.abs(zEnd)<1.64||(h.l3.n>=15&&(h.peak.z>0?h.l3.lift<1:h.l3.lift>1)));
+    h.st=h.n<MIN_N?'trang':h.q<.05&&h.oos.n>=50&&h.oos.p<.05&&s(h.h1)&&s(h.h2)&&s(h.l3)?'xanh':gone?'do':h.p<.05?'vang':'lam'});
+  return H}
+/* ===== 6. Dự đoán lượt kế (học từ các phiên đã khép; phiên đang chạy chỉ cung cấp đặc trưng) ===== */
+function now(recs,rate,next,cache){const W=walk(recs,rate,next),cur=W.now.moi.blk,sigK=[recs.length?gOf(recs[0]):'',cur,W.rows.filter(r=>r.blk<cur).length].join('|');
+  let m;if(cache&&cache.k===sigK)m=cache.m;else{m=cur>=3?train(W.rows.filter(r=>r.blk<cur),true):null;if(cache){cache.k=sigK;cache.m=m}}
+  const mk=r=>({p0:r.p0,tb:r.tb,p2:m&&r.has?pred(m,r):r.p0,ci:m&&r.has?predCI(m,r):null,row:r});
+  const on=HYP.filter(h=>{try{return W.now.moi.has&&h.f(W.now.moi)}catch(e){return false}}).map(h=>h.id);
+  const contrib=m?FEATS.map((f,j)=>({f,c:m.sg[j]>1e-9?m.b[j+1]*clip((W.now.moi.x[f]-m.mu[j])/m.sg[j],-4,4):0})).sort((a,b)=>Math.abs(b.c)-Math.abs(a.c)):[];
+  return{moi:mk(W.now.moi),chinh:mk(W.now.chinh),on,contrib,model:m?{lam:m.lam,n:m.n}:null,state:W.now,blocks:W.blocks,rows:W.rows}}
+/* Dữ liệu giả để tự kiểm: giữ nguyên khung phiên và vạch thật, chỉ thay kết quả. plant(row)=hệ số nhân tỷ lệ */
+function synth(recs,rate,seed,plant){const R=rng(seed),drops=recs.filter(r=>!r.ket_qua).map(r=>r.ve_cap),out=[];let S={},run=[],pk=null;
+  recs.forEach(r=>{const k=blockKey(r);if(k!==pk){S={};run=[];pk=k}const t=rate(r.cap_hien_tai)*Math.min(5,r.so_vach??5)/5,key=run.length>=2?run.slice(-2).join(''):null;let f=1;if(plant&&r.loai!=='chinh')f=plant({run,won2:key&&S[key]>0});
+    const y=R()<clip(t*f,0,.95)?1:0,d=y?null:drops[Math.floor(R()*drops.length)];out.push(Object.assign({},r,{ket_qua:y,ve_cap:d,bao_vo:0,thay_dep:0}));
+    if(r.loai==='chinh'){S={};run=[]}else{if(key){S[key]=(S[key]||0)+y}run=y?[]:run.concat(d)}});
+  let ln=1;out.forEach((r,i)=>{r.dong=ln;if(r.ket_qua||(out[i+1]&&blockKey(out[i+1])!==blockKey(r)))ln++});return out}
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)};
+return{VER,predCI,llOf,mean,MIN_TRAIN,MIN_N,MIN_BLOCKS,FEATS,FEAT_LB,HYP,groups,blockKey,walk,chain,train,fit,pred,v1Replay,walkForward,hypotheses,now,verdict,score,auc,boot,wilson,pbTail,bhq,synth,hash,rng};
+});
+/* ---------- V2: shadow mode và tab AI PHÂN TÍCH V2 ----------
+   V1 giữ nguyên và luôn chạy. V2 tự lưu dự đoán TRƯỚC mỗi lượt, có mã kiểm; sau khi biết kết quả chỉ ghi thêm kết quả, không đổi dự đoán. */
+(function(){
+const V=FCOV2,rateOf=l=>{const T=(rates&&rates[l-1])||DEF_RATES[l-1];return T?(+T[0])/100:0};
+const Z=n=>String(n).padStart(2,'0'),CH=200,MAXC=10,r4=x=>Math.round(x*1e4)/1e4;
+const sidOf=t=>{const d=new Date(t);return `${d.getFullYear()}${Z(d.getMonth()+1)}${Z(d.getDate())}-${Z(d.getHours())}${Z(d.getMinutes())}`};
+const recsOf=lv=>V.groups(FCOStats.buildRecords())[CUR_ACC+'|'+lv]||[];
+const vB=()=>dVach||(()=>{const v=lineVach();return v||5})();
+const isNew=()=>Date.now()-store.get('lastInputAt',0)>=SESSION_GAP;
+const toks=()=>{const o=[];parseDay(dText,dLv).sess.forEach(s=>s.forEach((r,i)=>o.push({t:(s.m[i]?'c':'')+r,v:s.v[i]})));return o};
+let last=null,cache={},state=null,pend=null;
+/* --- nhật ký shadow: mảng gọn, 200 lượt một khúc --- */
+const F=['id','t0','sid','idx','day','v','vm','go','v1m','v1c','v2m','v2c','p0m','p0c','lo','hi','nhoc','on','ver','ma','t1','loai','kq','vthat','co'],NP=19; // 19 ô đầu là dự đoán, ô thứ 20 là mã kiểm
+const sign=a=>V.hash(JSON.stringify(a.slice(0,NP)));
+const chunk=(lv,c)=>store.get(`v2_sh_${lv}_${c}`,[])||[],meta=lv=>store.get('v2_shm_'+lv,null)||{c0:0,c:0,agg:null};
+function addShadow(lv,e){const m=meta(lv);let a=chunk(lv,m.c);if(a.length>=CH){m.c++;a=[];while(m.c-m.c0>=MAXC){const old=chunk(lv,m.c0);m.agg=merge(m.agg,tally(old));LS.del('fcolab_'+kk(`v2_sh_${lv}_${m.c0}`));m.c0++}}a.push(e);store.set(`v2_sh_${lv}_${m.c}`,a);store.set('v2_shm_'+lv,m)}
+function editShadow(lv,fn){const m=meta(lv);for(let c=m.c;c>=m.c0;c--){const a=chunk(lv,c);let ch=false,stop=false;for(let i=a.length-1;i>=0;i--){const r=fn(a[i]);if(r==='stop'){stop=true;break}if(r)ch=true}if(ch)store.set(`v2_sh_${lv}_${c}`,a);if(stop)break}}
+const allShadow=lv=>{const m=meta(lv),o=[];for(let c=m.c0;c<=m.c;c++)o.push(...chunk(lv,c));return o};
+// co (cờ): 0 = được chấm, 1 = lượt đầu dây/đầu phiên, 2 = vạch thật khác vạch lúc dự đoán, 3 = anh đã xóa/sửa lượt này
+function tally(a){const z=()=>({n:0,w:0,E:0,b:0,l1:0,l2:0,b0:0,b1:0,b2:0,gn:0,gw:0,gE:0,gc:0}),T={moi:z(),chinh:z(),hong:0,bo:0,tong:a.length};a.forEach(e=>{if(e[19]!==sign(e)){T.hong++;return}if(e[24]){T.bo++;return}const c=e[21]==='c',t=c?T.chinh:T.moi,y=e[22],p0=c?e[13]:e[12],p1=c?e[9]:e[8],p2=c?e[11]:e[10];t.n++;t.w+=y;t.E+=p0;t.b+=V.llOf(p0,y);t.l1+=V.llOf(p1,y);t.l2+=V.llOf(p2,y);t.b0+=(p0-y)**2;t.b1+=(p1-y)**2;t.b2+=(p2-y)**2;if(e[7]){t.gn++;t.gw+=y;t.gE+=p0;t.gc+=p1}});return T}
+function merge(a,b){if(!a)return b;['moi','chinh'].forEach(k=>Object.keys(b[k]).forEach(f=>a[k][f]+=b[k][f]));['hong','bo','tong'].forEach(f=>a[f]+=b[f]);return a}
+/* --- giờ chính xác tới giây + mã phiên cho dữ liệu mới, để riêng, không đụng dây gốc --- */
+const tsGet=lv=>store.get('v2_ts_'+lv,[])||[],tsSet=(lv,a)=>store.set('v2_ts_'+lv,a);
+function shift(lv,P,oldN,S,delta){ // sửa ở giữa dây: phần đầu P giữ nguyên, phần đuôi S dời chỗ, phần bị sửa thì bỏ
+  const f=i=>i<P?i:i>=oldN-S?i+delta:null;const a=tsGet(lv),b=a.map(e=>{const j=f(e[0]);return j==null?null:[j,e[1],e[2],e[3]]}).filter(Boolean);if(JSON.stringify(a)!==JSON.stringify(b))tsSet(lv,b);
+  editShadow(lv,e=>{if(e[24]===3)return false;const i=e[25]!=null?e[25]:e[3],j=f(i);if(j===i)return false;if(j==null){e[24]=3;return true}e[25]=j;return true})}
+function onAppend(lv,T){const i=T.length-1,x=T[i],now=Date.now(),live=now-store.get('lastInputAt',0)<5000;if(!live)return; // gõ tay vào ô dây: không biết giờ thật nên không ghi
+  const sid=sidOf(store.get('sessStart',now)),a=tsGet(lv);a.push([i,Math.floor(now/1000),sid,x.t]);tsSet(lv,a);
+  const p=pend;if(!p||p.lv!==lv||p.e[3]!==i)return;const main=x.t[0]==='c',e=p.e.slice(),y=/S$/.test(x.t)?1:0,v=x.v!=null?x.v:5,want=main?e[6]:e[5];
+  e.push(Math.floor(now/1000),main?'c':'m',y,v,(e[2]!==sid||!p.has)?1:Math.abs(v-want)>1e-9?2:0);addShadow(lv,e)}
+function tick(){const lv=dLv,key=CUR_ACC+'|'+lv,T=toks();
+  if(!MEM&&last&&last.key===key){const O=last.T,same=(a,b)=>a.t===b.t&&a.v===b.v;let P=0;while(P<O.length&&P<T.length&&same(O[P],T[P]))P++;
+    if(P===O.length&&T.length===O.length+1)onAppend(lv,T);
+    else if(!(P===O.length&&P===T.length)){let S=0;while(S<O.length-P&&S<T.length-P&&same(O[O.length-1-S],T[T.length-1-S]))S++;
+      const lt=O.length-1;if(T.length===O.length&&P===lt&&O[lt].t.replace('c','')===T[lt].t.replace('c','')){ // chỉ đổi loại mồi ↔ kèo chính của lượt vừa rồi
+        const a=tsGet(lv);if(a.length&&a[a.length-1][0]===lt){a[a.length-1][3]=T[lt].t;tsSet(lv,a)}let done=false;editShadow(lv,e=>{if(done)return'stop';done=true;if((e[25]??e[3])!==lt||e[24]===3)return'stop';const c=T[lt].t[0]==='c',v=T[lt].v!=null?T[lt].v:5;e[21]=c?'c':'m';e[23]=v;if(e[24]!==1)e[24]=Math.abs(v-(c?e[6]:e[5]))>1e-9?2:0;return true})}
+      else if(T.length!==O.length||P<O.length)shift(lv,P,O.length,S,T.length-O.length)}}
+  last={key,T};refresh()}
+function refresh(){const lv=dLv,recs=recsOf(lv),nb=isNew(),v=vB(),vm=dVmain;state=null;pend=null;
+  const c=cache[CUR_ACC+'|'+lv]||(cache[CUR_ACC+'|'+lv]={});state=recs.length?V.now(recs,rateOf,{lv,v,vm,newBlock:nb},c):V.now([],rateOf,{lv,v,vm,newBlock:true},c);
+  const ev=window.__lastEval||{},h=ev.go&&ev.hit?ev.hit:null,pv=h?Math.max(.001,Math.min(.95,h.w/h.n)):null,m=state.moi,k=state.chinh,mask=state.on.reduce((a,id)=>a+Math.pow(2,V.HYP.findIndex(x=>x.id===id)),0),n=last?last.T.length:recs.length;
+  if(!MEM){const e=[`${lv}-${n}-${Date.now().toString(36)}`,Math.floor(Date.now()/1000),nb?'moi':sidOf(store.get('sessStart',Date.now())),n,m.row.run.join(''),v,vm,ev.go?1:0,r4(pv??m.p0),r4(pv??k.p0),r4(m.p2),r4(k.p2),r4(m.p0),r4(k.p0),m.ci?r4(m.ci[0]):null,m.ci?r4(m.ci[1]):null,state.model?state.model.n:0,mask.toString(36),V.VER];e.push(sign(e));
+    pend={lv,e,has:m.row.has};store.set('v2_pend_'+lv,e)}
+  box2();if(!$('#tab-v2').hidden)drawNow()}
+/* --- kết quả cuốn chiếu: nặng nên chỉ tính lại khi có phiên mới khép --- */
+let WF={},HY={};const wfKey=recs=>{let n=0;const k=recs.length?V.blockKey(recs[recs.length-1]):'';for(let i=recs.length-1;i>=0&&V.blockKey(recs[i])===k;i--)n++;return CUR_ACC+'|'+dLv+'|'+(recs.length-n)+'|'+k};
+function heavy(){const recs=recsOf(dLv),k=wfKey(recs);if(WF.k!==k){WF={k,r:V.walkForward(recs,rateOf)};HY={k,h:V.hypotheses(recs,rateOf)};const b=WF.r.bait;store.set('v2_kq_'+dLv,{k,t:Date.now(),st:WF.r.verdict.st,ok:WF.r.verdict.ok,ten:WF.r.verdict.ten,ly:WF.r.verdict.ly,n:b?b.v2.n:0,auc:b?r4(b.v2.auc):null,hs:HY.h.map(h=>[h.id,h.st])})}return{F:WF.r,H:HY.h}}
+const saved=()=>store.get('v2_kq_'+dLv,null);
+const ST={trang:['⚪','Chưa đủ dữ liệu'],lam:['🔵','Đang theo dõi'],vang:['🟡','Có dấu hiệu, chưa xác nhận'],xanh:['🟢','Đã vượt mức cơ sở'],do:['🔴','Suy giảm / hết hiệu quả']};
+const pill=st=>`<span class="v2st ${st}"><i></i>${ST[st][1]}</span>`;
+/* --- ô gợi ý V2 ở tab Tính dây --- */
+const algo=()=>store.get('algoGoiY','v1');
+function box2(){const on=algo()==='v2',a=$('#d-signal'),b=$('#d-signal2');document.querySelectorAll('#d-algo button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===algo()));a.hidden=on;b.hidden=!on;if(!on||!state)return;
+  const K=saved(),good=K&&K.hs?state.on.filter(id=>K.hs.some(x=>x[0]===id&&x[1]==='xanh')):[],yel=K&&K.hs?state.on.filter(id=>K.hs.some(x=>x[0]===id&&x[1]==='vang')):[],nm=id=>V.HYP.find(h=>h.id===id).ten;
+  const go=good.length>0||(K&&K.ok&&state.moi.p2/state.moi.p0>=1.2);b.className='signal'+(go?' go':'');
+  b.innerHTML=!K?'<b>Chưa kiểm chứng</b>Mở tab AI phân tích V2 một lần để máy kiểm chứng dữ liệu mức này.':go?`<b>Có tín hiệu đã kiểm chứng</b>${good.map(id=>escH(nm(id))).join(', ')||'Mô hình V2'} đang xuất hiện và đã giữ được trên các phiên chưa học.`:`<b>${escH(K.ten)}</b>${escH(K.ly)}${yel.length?` Đang có dấu hiệu chưa xác nhận: ${yel.map(id=>escH(nm(id))).join(', ')}.`:''}`;
+  const mi=$('#d-mini');if(mi){mi.className=b.className+' mini';mi.style.borderColor='';mi.innerHTML=`<b>V2: ${escH(b.querySelector('b').textContent)}</b><span>${mi.querySelector('span')?escH(mi.querySelector('span').textContent):''}</span>`}}
+/* --- tab --- */
+const chipH=(r,dim)=>`<span class="chip d${r}${dim?' dim':''}">${r}</span>`,kv=a=>`<dl class="kv">${a.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')}</dl>`,x2=x=>Number.isFinite(x)?'×'+fmt(x,2):'–',sg=(x,d=4)=>(x>0?'+':x<0?'−':'')+fmt(Math.abs(x),d);
+const T_=(h,r,c)=>`<div class="tblwrap"><table class="v2t ${c||''}"><thead><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${r.join('')||`<tr><td colspan="${h.length}">Chưa có.</td></tr>`}</tbody></table></div>`;
+function drawNow(){const el=$('#v2-now');if(!el||!state)return;const s=state.state,b=s.block,m=state.moi,run=s.run,av=V.mean(b.streaks),dc={};b.drops.forEach(d=>dc[d]=(dc[d]||0)+1);
+  const tail=[];for(let L=1;L<=Math.min(5,run.length);L++){const k=run.slice(-L),q=s.mem[L+':'+k.join('')]||{n:0,w:0},h=m.row.chain[L-1]||{n:0,w:0,lift:1},n=q.n+h.n,w=q.w+h.w,ci=V.wilson(w,n);
+    tail.push(`<tr><td><span class="fchips">${k.map(r=>chipH(r)).join('')}</span></td><td>${q.w}/${q.n}</td><td>${h.w}/${h.n}</td><td>${n?pct(w/n):'–'}</td><td><b>${pct(Math.min(.95,m.p0*h.lift))}</b></td><td>${n?pct(ci[0],0)+' – '+pct(ci[1],0):'–'}</td></tr>`)}
+  const K=HY.h||[],on=state.on.map(id=>{const h=K.find(x=>x.id===id),n=V.HYP.find(x=>x.id===id).ten;return `<li>${h?pill(h.st):''} ${escH(n)}</li>`}).join('');
+  el.innerHTML=`<div class="v2now"><div><h3>Dây mồi hiện tại</h3>${s.blkNew?'<p class="hint">Đã nghỉ từ 2 tiếng: lượt kế là đầu phiên mới, chưa có dây để so.</p>':run.length?`<div class="fchips" style="margin:6px 0">${run.slice(-14).map(r=>chipH(r)).join('')}</div><p class="hint">Đang xịt liền ${run.length} con trong dây này.</p>`:'<p class="hint">Vừa lên, vừa vô kèo chính hoặc mới đổi vạch: dây mới bắt đầu.</p>'}
+    ${kv([['Phiên này',b.n?`lên ${b.w}/${b.n}`:'chưa có lượt'],['So với mức cơ sở',b.n>=10?x2(b.w/Math.max(.01,b.E)):'chưa đủ 10 lượt'],['Chuỗi xịt trung bình phiên này',b.streaks.length?fmt(av,1)+' con':'–'],['Cấp hồi trong phiên',Object.keys(dc).sort().map(d=>`+${d}: ${dc[d]}`).join(' · ')||'–']])}
+    ${kv([['V2 đoán lượt mồi kế',`<b>${pct(m.p2)}</b>${m.ci?` <span class="hint">(${pct(m.ci[0],0)}–${pct(m.ci[1],0)})</span>`:''}`],['Mức cơ sở',pct(m.p0)],['V2 đoán kèo chính',pct(state.chinh.p2)],['V1 đang báo',(window.__lastEval||{}).go?'Vô được':'Mồi tiếp']])}</div>
+    <div><h3>Các đuôi giống lúc này</h3>${run.length&&!s.blkNew?T_(['Đuôi','Dây này','Phiên trước','Quan sát','Sau hiệu chỉnh','Khoảng tin cậy'],tail):'<p class="hint">Chưa có đuôi để so.</p>'}<p class="hint" style="margin-top:6px">Đuôi ít mẫu bị kéo về đuôi ngắn hơn rồi về mức cơ sở, nên đuôi dài không tự thành đẹp.</p>
+    <h3 style="margin-top:14px">Dấu hiệu đang xuất hiện</h3>${on?`<ul class="v2on">${on}</ul>`:'<p class="hint">Không có dấu hiệu nào trong danh sách theo dõi.</p>'}</div></div>`}
+function chart(Fr){const B=Fr.byBlock;if(!B.length)return'<p class="hint">Chưa đủ phiên để vẽ.</p>';let a=0,b=0;const A=[0],C=[0];B.forEach(x=>{a+=x.d1;b+=x.d2;A.push(a);C.push(b)});const W=Math.max(300,Math.min(1100,($('#v2-cmp').clientWidth||640))),H=W<520?210:250,l=38,r=58,t=14,bt=30,mn=Math.min(0,...A,...C),mx=Math.max(0,...A,...C),pad=(mx-mn||1)*.08,lo=mn-pad,hi=mx+pad,X=i=>l+(W-l-r)*i/(A.length-1),Y=v=>t+(H-t-bt)*(hi-v)/(hi-lo),P=q=>q.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const st=(()=>{const s=(hi-lo)/4,p=Math.pow(10,Math.floor(Math.log10(s)));return[1,2,5,10].map(k=>k*p).find(k=>k>=s)})();let g='';for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)g+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${fmt(Math.abs(v)<1e-9?0:v,st<1?1:0).replace('-','−')}</text>`;
+  let y1=Y(A[A.length-1]),y2=Y(C[C.length-1]);if(Math.abs(y1-y2)<14){if(y1<y2)y1=y2-14;else y2=y1-14}const y0=Y(0);let yb=y0;if(Math.abs(yb-y2)<14)yb=y2-14;if(Math.abs(yb-y1)<14)yb=Math.min(y1,y2)-14;const d=B.map(x=>x.k.split('|')[1]),dl=s=>{const m=/^(\d+)-(\d+)-(\d+)/.exec(s)||/^s(\d{4})(\d\d)(\d\d)/.exec(s);return m?`${m[3]}/${m[2]}`:s};
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Điểm cộng dồn so với mức cơ sở: V1 ${fmt(a,1)}, V2 ${fmt(b,1)}" width="${W}" height="${H}" style="display:block;max-width:100%">${g}<line x1="${l}" x2="${W-r}" y1="${y0}" y2="${y0}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><path d="${P(A)}" fill="none" stroke="var(--bait)" stroke-width="2.5"/><path d="${P(C)}" fill="none" stroke="var(--navy)" stroke-width="2.5"/>
+   <g font-size="12" font-weight="700"><text x="${W-r+6}" y="${y1+4}" fill="var(--bait)">V1</text><text x="${W-r+6}" y="${y2+4}" fill="var(--navy)">V2</text><text x="${W-r+6}" y="${yb+4}" fill="var(--muted)" font-weight="400">Cơ sở</text></g><text x="${l}" y="${H-8}" font-size="11" fill="var(--muted)">${escH(dl(d[0]))}</text><text x="${W-r}" y="${H-8}" text-anchor="end" font-size="11" fill="var(--muted)">${escH(dl(d[d.length-1]))}</text></svg>`}
+function drawShadow(){const lv=dLv,m=meta(lv),A=allShadow(lv),T=merge(m.agg?JSON.parse(JSON.stringify(m.agg)):null,tally(A)),row=(n,t)=>t.n?`<tr><td>${n}</td><td>${t.w}/${t.n}</td><td>${fmt(t.E,1)}</td><td>${fmt(t.b/t.n,4)}</td><td>${fmt(t.l1/t.n,4)}</td><td>${fmt(t.l2/t.n,4)}</td><td>${t.gn?`${t.gw}/${t.gn}`:'0 lần'}</td></tr>`:`<tr><td>${n}</td><td colspan="6">Chưa có lượt nào.</td></tr>`;
+  const tm=s=>{const d=new Date(s*1000);return `${Z(d.getDate())}/${Z(d.getMonth()+1)} ${Z(d.getHours())}:${Z(d.getMinutes())}:${Z(d.getSeconds())}`},co=['','đầu dây','khác vạch','đã sửa'];
+  $('#v2-shadow').innerHTML=`<p class="note">Trước mỗi lượt, app lưu sẵn dự đoán của V1 và V2 kèm mã kiểm. Có kết quả thì chỉ ghi thêm kết quả. Đã lưu <b>${T.tong}</b> lượt, chấm ${T.moi.n+T.chinh.n}, bỏ qua ${T.bo} (đầu dây, khác vạch hoặc anh đã sửa)${T.hong?`, <b style="color:var(--bad)">${T.hong} lượt sai mã kiểm</b>`:''}.</p>
+   ${T.tong===0?'<p class="hint">Chưa có lượt nào. Từ lượt đập kế tiếp anh bấm trong app, bảng này sẽ tự đầy dần.</p>':`${T_(['','Lên','Cơ sở dự kiến','Sai số cơ sở','Sai số V1','Sai số V2','V1 báo vô: lên'],[row('Mồi',T.moi),row('Kèo chính',T.chinh)])}<p class="hint" style="margin:6px 0 10px">Sai số là log loss, càng nhỏ càng đoán sát.</p>
+   ${T_(['Lúc dự đoán','Dây lúc đó','V1','V2 mồi / chính','Cơ sở','Kết quả'],A.slice(-8).reverse().map(e=>`<tr><td>${tm(e[1])}</td><td class="mono">${escH(e[4]||'–')}</td><td>${e[7]?'Vô được':'Mồi tiếp'}</td><td>${pct(e[10])} / ${pct(e[11])}</td><td>${pct(e[12])}</td><td>${e[24]===3?'đã sửa':(e[21]==='c'?'Chính ':'')+(e[22]?'LÊN':'xịt')+(e[24]?` <span class="hint">(${co[e[24]]})</span>`:'')}</td></tr>`))}`}`}
+function drawHeavy(){const{F:R,H}=heavy(),b=R.bait,c=R.main,v=R.verdict;
+  $('#v2-ver').className='v2ver '+v.st;$('#v2-ver').innerHTML=`<div class="v2big">${ST[v.st][0]} ${escH(v.ten)}</div><p>${escH(v.ly)}</p>${b?`<div class="v2nums"><div><b>${fmt(b.v2.n,0)}</b><span>lượt mồi đem ra kiểm, ở ${b.d2?b.d2.blocks:0} phiên chưa từng học</span></div><div><b>${fmt(b.v2.auc,3)}</b><span>AUC của V2 (0,5 là đoán mò)${b.aucCI?`, khoảng ${fmt(b.aucCI[0],2)}–${fmt(b.aucCI[1],2)}`:''}</span></div><div><b>${R.go.w}/${R.go.n}</b><span>${R.go.n?`lượt lên khi V1 báo “vô được”. V1 hứa ${pct(R.go.claim,0)}, thật ${pct(R.go.w/R.go.n,0)}, cơ sở ${pct(R.go.E/R.go.n,0)}`:'V1 chưa báo vô lần nào trong đoạn kiểm'}</span></div></div>`:''}`;
+  const line=(n,s,d)=>s?`<tr><td><b>${n}</b></td><td>${pct(s.pbar)}</td><td>${fmt(s.auc,3)}</td><td>${fmt(s.brier,4)}</td><td>${fmt(s.ll,4)}</td><td>${pct(s.ece)}</td><td>${d?`${sg(d.d)} <span class="hint">(${sg(d.lo)} … ${sg(d.hi)})</span>`:'mốc so'}</td></tr>`:'';
+  const tb=p=>p?T_(['Cách đoán','Đoán TB','AUC','Brier','Log loss','Lệch hiệu chuẩn','Hơn cơ sở (95%)'],[line('Cơ sở',p.base),line('V1',p.v1,p.d1),line('V2',p.v2,p.d2)]):'<p class="hint">Chưa có lượt nào trong đoạn kiểm.</p>';
+  $('#v2-cmp').innerHTML=`<p class="note">Học các phiên trước rồi đoán trọn phiên kế, lặp tới hết dữ liệu (bắt đầu từ phiên thứ ${R.from+1}). Đường trên vạch “Cơ sở” là đoán tốt hơn, dưới là tệ hơn.</p>${chart(R)}
+   <h3 style="margin-top:14px">Thẻ mồi${b?`: lên ${b.v2.w}/${b.v2.n}`:''}</h3>${tb(b)}<h3 style="margin-top:14px">Kèo chính${c?`: lên ${c.v2.w}/${c.v2.n}`:''}</h3>${tb(c)}${c&&c.v2.n<100?'<p class="hint" style="margin-top:4px">Kèo chính còn ít, các số này dao động rất mạnh.</p>':''}
+   ${b?`<h3 style="margin-top:14px">V2 đoán cao thì có lên nhiều hơn không</h3>${T_(['Nhóm','Số lượt','V2 đoán','Thật'],b.v2.bins.map((q,i,a)=>`<tr><td>${i===0?'20% thấp nhất':i===a.length-1?'20% cao nhất':'Nhóm '+(i+1)}</td><td>${q.n}</td><td>${pct(q.p)}</td><td>${pct(q.y)}</td></tr>`))}`:''}
+   <details class="settings more" style="margin-top:12px"><summary class="lbl" style="cursor:pointer">Theo tháng và từng phiên</summary>${T_(['Tháng','Lên','Cơ sở dự kiến','V1 hơn cơ sở','V2 hơn cơ sở'],R.byMonth.map(x=>`<tr><td>${escH(x.k)}</td><td>${x.w}/${x.n}</td><td>${fmt(x.E,1)}</td><td>${sg(x.d1,2)}</td><td>${sg(x.d2,2)}</td></tr>`))}<div style="height:10px"></div>${T_(['Phiên','Lên','Cơ sở dự kiến','V1 hơn cơ sở','V2 hơn cơ sở'],R.byBlock.map(x=>`<tr><td>${escH(x.k.split('|')[1])}</td><td>${x.w}/${x.n}</td><td>${fmt(x.E,1)}</td><td>${sg(x.d1,2)}</td><td>${sg(x.d2,2)}</td></tr>`))}</details>`;
+  const NH={A:'Đuôi',B:'Nhịp dây',C:'Cấp hồi',D:'Phiên'},cnt={};H.forEach(h=>cnt[h.st]=(cnt[h.st]||0)+1);
+  $('#v2-hyp').innerHTML=`<p class="note">${H.length} giả thuyết khai báo sẵn, xét cùng lúc nên có trừ hao cho việc thử nhiều mẫu. Chỉ lên xanh khi vẫn đúng trên các phiên chưa từng học. ${Object.keys(ST).filter(k=>cnt[k]).map(k=>`${ST[k][0]} ${cnt[k]}`).join(' · ')}</p>`+['A','B','C','D'].map(g=>`<h3 style="margin-top:12px">${NH[g]}</h3>${T_(['Giả thuyết','Trạng thái','Lên','So cơ sở','Sau hiệu chỉnh','Khoảng 95%','Phiên chưa học'],H.filter(h=>h.nhom===g).map(h=>`<tr${state&&state.on.includes(h.id)?' class="now"':''}><td>${escH(h.ten)}</td><td>${pill(h.st)}</td><td>${h.w}/${h.n}</td><td>${x2(h.lift)}</td><td>${x2(h.adj)}</td><td>${h.n?pct(h.ci[0],0)+'–'+pct(h.ci[1],0):'–'}</td><td>${h.oos.n?`${h.oos.w}/${h.oos.n} <span class="hint">(cơ sở ${fmt(h.oos.E,1)})</span>`:'–'}</td></tr>`),'hy')}`).join('')+'<p class="hint" style="margin-top:6px">Dòng viền vàng là dấu hiệu đang xuất hiện ở lượt kế.</p>'}
+let rzT=null;window.addEventListener('resize',()=>{if($('#tab-v2').hidden||!WF.r)return;clearTimeout(rzT);rzT=setTimeout(()=>{try{drawHeavy()}catch(e){}},200)});
+let busy=null;function render(){$('#v2-lv').textContent=`+${dLv} → +${dLv+1}`;if(!state)refresh();clearTimeout(busy);const k=wfKey(recsOf(dLv));if(WF.k!==k)$('#v2-ver').innerHTML='<div class="v2big">Đang kiểm chứng…</div><p>Máy đang học lại từng phiên, mất vài giây.</p>';
+  busy=setTimeout(()=>{try{drawHeavy()}catch(e){$('#v2-ver').textContent='Chưa tính được: '+(e&&e.message||e)}drawNow();drawShadow();box2()},30)}
+window.__fcoV2Render=render;window.__fcoV2=()=>({state,pend,heavy,allShadow,tally,toks,F});
+window.__fcoV2Line=()=>{const K=saved();return K?`Kiểm chứng cuốn chiếu V2 ở mức này (${K.n} lượt trên các phiên chưa từng học): ${K.ten}. ${K.ly} AUC ${K.auc}.`:''};
+$('#d-algo').onclick=e=>{const b=e.target.closest('button');if(!b)return;store.set('algoGoiY',b.dataset.v);if(b.dataset.v==='v2'&&!saved())setTimeout(()=>{try{heavy()}catch(e){}renderDay()},30);renderDay()};
+const _r=renderDay;renderDay=function(){_r();try{tick()}catch(e){try{console.warn('V2',e)}catch(_){}}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&last&&isNew()&&pend&&pend.e[2]!=='moi')try{refresh()}catch(e){}});
+try{tick()}catch(e){try{console.warn('V2',e)}catch(_){}}
 })();
 /* ---------- Trợ lý tư vấn ----------
    Học toàn bộ dây của acc đang chọn mỗi lần được hỏi, rồi tư vấn "vô hay không" kèm tỷ lệ.
@@ -2476,6 +2769,7 @@ function ctxText(c){const V=verdict(c),S=c.scan.S;return [
   `Thấy đẹp: ${c.feelS.len}/${c.feelS.n}, gap ${c.feelS.gap} (${c.feelS.ket_luan})${c.feelOn?'. Anh vừa bấm Thấy đẹp cho lượt sắp tới.':'.'}`,
   `Hôm nay: mồi ở mức này lên ${c.todayBait.w}/${c.todayBait.n}; kèo chính ${c.todayMain.w}/${c.todayMain.n}, tạch ${c.todayMainFail}.`,
   `Anh Thi đang theo dõi đuôi 443 ở +6→+7 (cũ 5/7, nghi là may vì tìm sau khi xem dữ liệu); anh chỉ ép kèo phụ khi ra 443 để kiểm chứng. ${(()=>{try{return $('#d-watch').textContent.replace(/\s+/g,' ').trim()}catch(e){return''}})()}`,
+  window.__fcoV2Line?window.__fcoV2Line():'',
   `Kết luận sơ bộ của bot: ${V.title}. ${V.why.join(' ')}`].join('\n')}
 const RULES=`Em là "Chuyên Gia", chuyên phân tích tín hiệu lên trong dữ liệu đập thẻ FC Online của anh Thi (app "Phòng Lab Đập Thẻ"). Xưng "em", gọi "anh", tiếng Việt.
 Anh đã thuộc bảng tỷ lệ: KHÔNG nhắc tỷ lệ phần trăm của bảng, không tính xác suất sau N kèo, không giải thích vạch. Chỉ tập trung: lúc này dây có tín hiệu sắp lên hay không.
